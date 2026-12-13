@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Buổi 12 (Double-WOW) — X-Ray LocalStorage &amp; Cú Lừa Hoàn Hảo</title>
+  <style>
+    :root { --bg:#f5f1ea; --primary:#1b4332; --accent:#9e2a2b; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; }
+    .wrap { max-width: 1220px; margin: 0 auto; }
+
+    .banner {
+      background: linear-gradient(135deg, #1b4332, #0f291e); color: #fff; padding: 16px 22px;
+      border-radius: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      margin-bottom: 16px; box-shadow: 0 10px 26px rgba(27,67,50,0.2);
+    }
+    .banner h1 { margin: 0; font-size: 17.5px; }
+    .banner p { margin: 3px 0 0; font-size: 12.5px; color: #a7f3d0; }
+    .chaos-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn-top {
+      padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.1); color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .btn-top.xray.on { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
+    .btn-top.chaos { border-color: #fbbf24; color: #fde68a; }
+    .btn-top.chaos.on { background: #dc2626; border-color: #fca5a5; color: #fff; }
+    .btn-top.honest.on { background: #fbbf24; color: #78350f; border-color: #fbbf24; }
+
+    .main-layout { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    .main-layout.with-xray { grid-template-columns: 1fr 340px; }
+    @media (max-width: 920px) { .main-layout.with-xray { grid-template-columns: 1fr; } }
+
+    .toolbar {
+      background: #fff; padding: 13px 16px; border-radius: 14px; border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px;
+    }
+    .search-box { flex: 1; min-width: 210px; }
+    .search-box input { width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 8px; font-size: 13.5px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { padding: 7px 12px; border-radius: 999px; border: 1px solid #d1d5db; background: #f9fafb; cursor: pointer; font-size: 12.5px; font-weight: 700; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .offline-banner {
+      display: none; background: #fef2f2; border: 1.5px solid #f87171; color: #991b1b;
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; font-size: 13px;
+      justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .offline-banner.show { display: flex; }
+
+    .honesty-banner {
+      display: none; background: #fffbeb; border: 1.5px solid #f59e0b; color: #78350f;
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; font-size: 13px; line-height: 1.5;
+    }
+    .honesty-banner.show { display: block; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 14px; }
+    .card {
+      background: #fff; border-radius: 14px; padding: 16px; border: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+    }
+    .cat { font-size: 11px; font-weight: 700; color: var(--accent); background: #fde8e8; padding: 3px 9px; border-radius: 999px; }
+    .fav-btn { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 4px 9px; cursor: pointer; font-size: 12.5px; font-weight: 700; }
+    .fav-btn.saved { background: #fef2f2; border-color: #fca5a5; color: #dc2626; }
+    .card h3 { margin: 10px 0 6px; font-size: 15.5px; }
+    .meta { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+    .seats { font-weight: 700; color: #b45309; }
+    .price-row { display: flex; justify-content: space-between; align-items: center; padding-top: 10px; border-top: 1px dashed #e5e7eb; }
+    .price { font-weight: 800; font-size: 15px; color: var(--primary); }
+    .book-btn { padding: 8px 13px; border-radius: 8px; border: none; background: var(--primary); color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .book-btn.booked { background: #059669; }
+
+    .empty-state {
+      background: #fff; border: 2px dashed #cbd5e1; border-radius: 16px; padding: 40px 24px;
+      text-align: center; display: none;
+    }
+    .empty-state.show { display: block; }
+    .empty-btn { background: var(--accent); color: #fff; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+
+    /* X-Ray Live LocalStorage Panel */
+    .xray-panel {
+      display: none; background: #090d16; color: #e2e8f0; border-radius: 16px; padding: 16px;
+      border: 1.5px solid #38bdf8; box-shadow: 0 16px 36px rgba(0,0,0,0.28); position: sticky; top: 18px;
+    }
+    .xray-panel.show { display: block; }
+    .xray-panel h3 { margin: 0 0 6px; font-size: 14px; color: #38bdf8; font-family: monospace; }
+    .xray-panel p { margin: 0 0 10px; font-size: 12px; color: #94a3b8; line-height: 1.45; }
+    .xray-code {
+      background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; color: #34d399;
+      white-space: pre-wrap; max-height: 360px; overflow-y: auto; line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #111827; color: #fff;
+      padding: 12px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
+      display: flex; align-items: center; gap: 12px; opacity: 0; transform: translateY(16px);
+      transition: all .22s; pointer-events: none; z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .undo-btn { background: #fbbf24; color: #111827; border: none; padding: 4px 10px; border-radius: 6px; font-weight: 800; cursor: pointer; font-size: 12px; }
+  
+    :where(button, input, select, a, [tabindex]):focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="banner">
+      <div>
+        <h1>Buổi 12 · DOUBLE-WOW: App Triệu Đô Không Cần Server (X-Ray LocalStorage)</h1>
+        <p>Bấm <strong>“🔍 Soi X-Quang LocalStorage”</strong> để nhìn bộ nhớ trình duyệt nhảy số trực tiếp theo từng cú click!</p>
+      </div>
+      <div class="chaos-bar">
+        <button class="btn-top xray on" id="xrayBtn" onclick="toggleXray()">🔍 Soi X-Quang: BẬT</button>
+        <button class="btn-top chaos" id="chaosBtn" onclick="toggleOffline()">⚡ Mất mạng: TẮT</button>
+        <button class="btn-top honest" id="honestBtn" onclick="toggleHonesty()">🛡 Kiểm tra Gate 3</button>
+      </div>
+    </div>
+
+    <div class="offline-banner" id="offlineBanner">
+      <span>📡 <strong>Mất kết nối mạng!</strong> Thao tác giữ chỗ mới vẫn được <strong>lưu nháp an toàn trong LocalStorage</strong> và tự đồng bộ khi có mạng lại.</span>
+      <button class="empty-btn" style="background:#991b1b;padding:6px 12px;font-size:12px;" onclick="toggleOffline()">Khôi phục mạng</button>
+    </div>
+
+    <div class="honesty-banner" id="honestyBanner">
+      <strong>🛡 Ranh giới Liêm chính Gate 3:</strong>
+      ✅ <strong>ĐƯỢC PHÉP:</strong> Lưu mã giữ chỗ mô phỏng <code>#HB-101</code> vào trình duyệt và ghi rõ <em>“Dữ liệu mô phỏng prototype”</em>. &nbsp;|&nbsp;
+      ❌ <strong>CẤM:</strong> Khai gian là <em>“Đã thanh toán thật qua ngân hàng / Đồng bộ server thực tế”</em> khi chưa có backend!
+    </div>
+
+    <div class="main-layout with-xray" id="mainLayout">
+      <div>
+        <div class="toolbar">
+          <div class="search-box">
+            <input id="q" type="text" placeholder="Tìm workshop (gõ 'xyz' để test Empty State)..." oninput="render()" />
+          </div>
+          <div class="chips">
+            <button class="chip active" onclick="setCat('all', this)">Tất cả</button>
+            <button class="chip" onclick="setCat('Làm gốm', this)">Làm gốm</button>
+            <button class="chip" onclick="setCat('Làm nến', this)">Làm nến</button>
+            <button class="chip" onclick="setCat('fav', this)">♥ Đã lưu (<span id="favCount">0</span>)</button>
+            <button class="chip" onclick="setCat('booked', this)">🎟 Đơn của tôi (<span id="bookCount">0</span>)</button>
+            <button class="chip" onclick="resetDemo()">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="grid" id="grid"></div>
+
+        <div class="empty-state" id="emptyState">
+          <h3>Không tìm thấy workshop nào khớp</h3>
+          <p style="color:#6b7280;margin-bottom:14px;">Thử xóa bộ lọc để xem lại 5 workshop cuối tuần đang mở chỗ nhé.</p>
+          <button class="empty-btn" onclick="clearFilters()">Xóa bộ lọc &amp; Xem lại tất cả</button>
+        </div>
+      </div>
+
+      <!-- X-RAY LIVE LOCALSTORAGE INSPECTOR -->
+      <div class="xray-panel show" id="xrayPanel">
+        <h3>🔍 X-RAY: window.localStorage</h3>
+        <p>Đây là thứ giúp web “nhớ” bạn sau khi bấm F5 mà không cần tốn 1 đồng tiền server:</p>
+        <div class="xray-code" id="xrayCode"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastMsg"></span>
+    <button class="undo-btn" id="undoBtn" style="display:none;" onclick="undoLast()">Hoàn tác ↩</button>
+  </div>
+
+  <script>
+    const DATA = [
+      { id: 1, title: "Nặn gốm thủ công & Tráng men cơ bản", cat: "Làm gốm", place: "Quận 1 · 18 Nguyễn Thị Minh Khai", time: "Thứ Bảy · 09:00", price: 320000, seats: 4 },
+      { id: 2, title: "Đổ nến thơm sáp đậu nành & Tinh dầu", cat: "Làm nến", place: "Quận 3 · 42 Tú Xương", time: "Chủ Nhật · 14:00", price: 250000, seats: 6 },
+      { id: 3, title: "Vẽ màu nước trên toan mini", cat: "Vẽ tranh", place: "Bình Thạnh · 110 Phan Xích Long", time: "Thứ Bảy · 15:00", price: 280000, seats: 3 },
+      { id: 4, title: "Bàn xoay gốm đôi cuối tuần", cat: "Làm gốm", place: "Thảo Điền · 25 Xuân Thủy", time: "Chủ Nhật · 09:30", price: 450000, seats: 2 },
+      { id: 5, title: "Nến hoa khô & Thiệp viết tay", cat: "Làm nến", place: "Phú Nhuận · 88 Huỳnh Văn Bánh", time: "Thứ Sáu · 18:30", price: 220000, seats: 5 }
+    ];
+
+    const _memStore = {};
+    const safeStorage = {
+      getItem(k) { try { return window.safeStorage.getItem(k); } catch { return Object.prototype.hasOwnProperty.call(_memStore, k) ? _memStore[k] : null; } },
+      setItem(k, v) { _memStore[k] = String(v); try { window.safeStorage.setItem(k, String(v)); } catch {} },
+      removeItem(k) { delete _memStore[k]; try { window.safeStorage.removeItem(k); } catch {} }
+    };
+    let activeCat = 'all', isOffline = false, xrayOn = true, honestOn = false, lastAction = null, toastTimer = null;
+    let favs = JSON.parse(safeStorage.getItem('demo_b12_favs') || '[]');
+    let booked = JSON.parse(safeStorage.getItem('demo_b12_booked') || '[]');
+
+    function showToast(msg, allowUndo = false) {
+      clearTimeout(toastTimer);
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('undoBtn').style.display = allowUndo ? 'inline-block' : 'none';
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+    }
+
+    function toggleXray() {
+      xrayOn = !xrayOn;
+      document.getElementById('xrayBtn').classList.toggle('on', xrayOn);
+      document.getElementById('xrayBtn').textContent = xrayOn ? '🔍 Soi X-Quang: BẬT' : '🔍 Soi X-Quang: TẮT';
+      document.getElementById('xrayPanel').classList.toggle('show', xrayOn);
+      document.getElementById('mainLayout').classList.toggle('with-xray', xrayOn);
+    }
+
+    function toggleHonesty() {
+      honestOn = !honestOn;
+      document.getElementById('honestBtn').classList.toggle('on', honestOn);
+      document.getElementById('honestyBanner').classList.toggle('show', honestOn);
+    }
+
+    function toggleOffline() {
+      isOffline = !isOffline;
+      const btn = document.getElementById('chaosBtn');
+      btn.classList.toggle('on', isOffline);
+      btn.textContent = isOffline ? '⚡ Mất mạng: ĐANG BẬT' : '⚡ Mất mạng: TẮT';
+      document.getElementById('offlineBanner').classList.toggle('show', isOffline);
+      updateXray();
+      showToast(isOffline ? '📡 Đã chuyển sang chế độ Mất mạng!' : '✓ Kết nối khôi phục, dữ liệu đồng bộ an toàn!');
+    }
+
+    function setCat(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      render();
+    }
+
+    function clearFilters() {
+      document.getElementById('q').value = '';
+      setCat('all', document.querySelector('.chip'));
+    }
+
+    function toggleFav(id) {
+      const was = favs.includes(id);
+      lastAction = { type: 'fav', prev: [...favs] };
+      favs = was ? favs.filter(x => x !== id) : [...favs, id];
+      safeStorage.setItem('demo_b12_favs', JSON.stringify(favs));
+      showToast(was ? 'Đã bỏ khỏi Yêu thích' : '♥ Đã lưu Yêu thích (Thử bấm F5!)', true);
+      render();
+    }
+
+    function toggleBook(id) {
+      const was = booked.includes(id);
+      lastAction = { type: 'book', prev: [...booked] };
+      booked = was ? booked.filter(x => x !== id) : [...booked, id];
+      safeStorage.setItem('demo_b12_booked', JSON.stringify(booked));
+      if (isOffline && !was) showToast('💾 Mất mạng nhưng đã LƯU NHÁP giữ chỗ vào máy!', true);
+      else showToast(was ? 'Đã hủy giữ chỗ mô phỏng' : `✓ Đã giữ chỗ mô phỏng #HB-${100 + id}`, true);
+      render();
+    }
+
+    function undoLast() {
+      if (!lastAction) return;
+      if (lastAction.type === 'fav') { favs = lastAction.prev; safeStorage.setItem('demo_b12_favs', JSON.stringify(favs)); }
+      else { booked = lastAction.prev; safeStorage.setItem('demo_b12_booked', JSON.stringify(booked)); }
+      lastAction = null;
+      showToast('↩ Đã hoàn tác thao tác vừa rồi!');
+      render();
+    }
+
+    function resetDemo() {
+      safeStorage.removeItem('demo_b12_favs'); safeStorage.removeItem('demo_b12_booked');
+      favs = []; booked = []; clearFilters(); showToast('↺ Đã xóa sạch LocalStorage mẫu');
+    }
+
+    function updateXray() {
+      const payload = {
+        prototype_mode: "LOCAL_STORAGE_SIMULATION",
+        network_status: isOffline ? "OFFLINE (Draft Saved)" : "ONLINE",
+        demo_b12_favs: favs,
+        demo_b12_booked: booked.map(id => ({
+          id, code: `#HB-${100 + id}`, status: isOffline ? "PENDING_SYNC" : "CONFIRMED_MOCK"
+        }))
+      };
+      document.getElementById('xrayCode').textContent = JSON.stringify(payload, null, 2);
+    }
+
+    function render() {
+      document.getElementById('favCount').textContent = favs.length;
+      document.getElementById('bookCount').textContent = booked.length;
+      updateXray();
+
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const list = DATA.filter(item => {
+        const matchQ = !q || item.title.toLowerCase().includes(q) || item.place.toLowerCase().includes(q);
+        const matchCat = activeCat === 'all' ? true : (activeCat === 'fav' ? favs.includes(item.id) : (activeCat === 'booked' ? booked.includes(item.id) : item.cat === activeCat));
+        return matchQ && matchCat;
+      });
+      const grid = document.getElementById('grid');
+      const empty = document.getElementById('emptyState');
+      if (list.length === 0) { grid.innerHTML = ''; empty.classList.add('show'); return; }
+      empty.classList.remove('show');
+      grid.innerHTML = list.map(item => {
+        const isFav = favs.includes(item.id), isBook = booked.includes(item.id);
+        return `
+          <div class="card">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="cat">${item.cat}</span>
+                <button class="fav-btn ${isFav ? 'saved' : ''}" onclick="toggleFav(${item.id})">${isFav ? '♥ Đã lưu' : '♡ Lưu'}</button>
+              </div>
+              <h3>${item.title}</h3>
+              <div class="meta">📍 ${item.place}<br/>🕒 ${item.time}<br/>🎟 <span class="seats">Còn ${isBook ? item.seats - 1 : item.seats} chỗ</span></div>
+            </div>
+            <div class="price-row">
+              <span class="price">${item.price.toLocaleString('vi-VN')}đ</span>
+              <button class="book-btn ${isBook ? 'booked' : ''}" onclick="toggleBook(${item.id})">${isBook ? '✓ Đã giữ chỗ' : 'Giữ chỗ ngay'}</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+    render();
+  </script>
+</body>
+</html>

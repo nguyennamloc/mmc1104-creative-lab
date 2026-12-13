@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Buổi 10 (Double-WOW) — Make It Feel Alive</title>
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --primary: #9e2a2b;
+      --forest: #1b4332;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; overflow-x: hidden; }
+    canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+
+    .topbar {
+      max-width: 1140px; margin: 0 auto 20px; background: #fff; padding: 14px 22px;
+      border-radius: 16px; border: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    }
+    .topbar h1 { margin: 0; font-size: 18px; color: var(--primary); }
+    .topbar p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill-btn {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid #d1d5db; background: #f9fafb;
+      cursor: pointer; font-weight: 700; font-size: 12.5px; transition: all .15s;
+    }
+    .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .sound-btn { background: #ecfdf5; border-color: #6ee7b7; color: var(--forest); }
+    .lag-btn { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .lag-btn.on { background: #dc2626; color: #fff; border-color: #dc2626; }
+
+    /* Motionsite Scroll Reveal Cards */
+    .motion-strip {
+      max-width: 1140px; margin: 22px auto 0; display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;
+    }
+    .m-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+      opacity: 0; transform: translateY(14px);
+      transition: opacity .3s ease-out, transform .3s ease-out, box-shadow .2s ease;
+    }
+    .m-card.visible { opacity: 1; transform: translateY(0); }
+    .m-card:hover { box-shadow: 0 10px 24px rgba(0,0,0,0.06); transform: translateY(-2px); }
+    .m-card h4 { margin: 0 0 6px; font-size: 14.5px; color: var(--forest); }
+    .m-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    body.lag-mode .btn-b, body.lag-mode .input-b, body.lag-mode .m-card { transition-duration: 1.6s !important; }
+
+    .grid {
+      max-width: 1140px; margin: 0 auto; display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 24px;
+    }
+    .panel {
+      background: #fff; border-radius: 18px; padding: 26px; border: 1px solid var(--border);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.05); position: relative;
+    }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 800; padding: 4px 11px;
+      border-radius: 999px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: .5px;
+    }
+    .badge-a { background: #e5e7eb; color: #374151; }
+    .badge-b { background: linear-gradient(90deg, #9e2a2b, #d97706); color: #fff; }
+    h2 { margin: 0 0 4px; font-size: 20px; }
+    .sub { margin: 0 0 18px; font-size: 13.5px; color: var(--muted); }
+
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    input {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1.5px solid #d1d5db;
+      font-size: 14.5px; margin-bottom: 14px; outline: none;
+    }
+
+    /* Version A */
+    .btn-a {
+      width: 100%; padding: 12px; background: #4b5563; color: #fff; border: none; font-size: 14px;
+    }
+    .msg-a { margin-top: 14px; font-size: 13.5px; color: #111827; min-height: 22px; }
+
+    /* Version B: Sensory + Live Ticket */
+    .input-b { transition: all .2s ease; }
+    .input-b:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(158,42,43,0.12); transform: translateY(-1px); }
+    .input-b.error { border-color: #dc2626; background: #fef2f2; }
+    .input-b.valid { border-color: #10b981; background: #f0fdf4; }
+    .hint { font-size: 12.5px; margin: -10px 0 12px; display: flex; justify-content: space-between; min-height: 18px; }
+    .hint.err { color: #dc2626; font-weight: 600; }
+    .hint.ok { color: #059669; font-weight: 600; }
+
+    /* Live Digital Ticket Preview */
+    .ticket-preview {
+      background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 100%);
+      color: #fff; border-radius: 14px; padding: 16px 18px; margin-bottom: 18px;
+      position: relative; overflow: hidden; transition: transform .25s ease, box-shadow .25s ease;
+      box-shadow: 0 8px 20px rgba(27,67,50,0.22);
+    }
+    .ticket-preview::after {
+      content: ""; position: absolute; top: -40%; left: -60%; width: 50%; height: 180%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+      transform: rotate(25deg); transition: left .6s ease;
+    }
+    .ticket-preview.shimmer::after { left: 130%; }
+    .ticket-top { display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #a7f3d0; margin-bottom: 6px; }
+    .ticket-name { font-size: 18px; font-weight: 800; letter-spacing: .2px; min-height: 24px; }
+    .ticket-phone { font-size: 13px; color: #d1fae5; margin-top: 2px; font-family: monospace; }
+    .ticket-status {
+      display: inline-block; margin-top: 10px; font-size: 11.5px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.18);
+    }
+    .ticket-status.confirmed { background: #fbbf24; color: #78350f; }
+
+    .btn-b {
+      width: 100%; padding: 14px 18px; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, #9e2a2b, #c2410c); color: #fff;
+      font-size: 15.5px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: transform .12s ease, box-shadow .2s ease;
+      box-shadow: 0 8px 20px rgba(158,42,43,0.28); position: relative; overflow: hidden;
+    }
+    .btn-b:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(158,42,43,0.35); }
+    .btn-b:active:not(:disabled) { transform: scale(0.97); }
+    .btn-b:disabled { opacity: 0.85; cursor: wait; }
+    .progress-fill {
+      position: absolute; left: 0; top: 0; bottom: 0; width: 0%;
+      background: rgba(255,255,255,0.22); transition: width 0.9s linear;
+    }
+    .btn-b.loading .progress-fill { width: 100%; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #111827; color: #fff;
+      padding: 14px 20px; border-radius: 12px; font-size: 14px; font-weight: 700;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.25); opacity: 0; transform: translateY(20px);
+      transition: all .28s cubic-bezier(.16,1,.3,1); z-index: 9998;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .shake { animation: shake .35s ease; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-7px)} 75%{transform:translateX(7px)} }
+  
+    :where(button, input, select, a, [tabindex]):focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="topbar">
+    <div>
+      <h1>Buổi 10 · DOUBLE-WOW DEMO: Website Có Linh Hồn &amp; Nhịp Tim</h1>
+      <p><strong>Bật loa máy chiếu!</strong> Gõ thử tên vào Bản B để xem Thẻ Vé in trực tiếp theo từng phím gõ, thử nhập thiếu SĐT để xem Empathy Recovery, và bấm nút để xem Confetti + Âm thanh.</p>
+    </div>
+    <div class="controls">
+      <button class="pill-btn sound-btn" id="soundToggle" onclick="toggleSound()">🔊 Âm thanh: ĐANG BẬT</button>
+      <button class="pill-btn lag-btn" id="lagToggle" onclick="toggleLag()">🐌 Thử Hiệu ứng Rác (1.6s lag)</button>
+      <button class="pill-btn active" onclick="setView('both', this)">Song song A vs B</button>
+      <button class="pill-btn" onclick="setView('a', this)">Chỉ Bản A</button>
+      <button class="pill-btn" onclick="setView('b', this)">Chỉ Bản B</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- VERSION A -->
+    <div class="panel" id="panelA">
+      <span class="badge badge-a">Phiên bản A · Giao diện "Vô cảm"</span>
+      <h2>Đăng ký Workshop Gốm</h2>
+      <p class="sub">Không phản hồi khi gõ, không âm thanh, không loading, báo lỗi cộc lốc.</p>
+      <label>Họ và tên</label>
+      <input id="nameA" type="text" placeholder="Nhập họ tên..." />
+      <label>Số điện thoại</label>
+      <input id="phoneA" type="text" placeholder="0901234567" />
+      <button class="btn-a" onclick="submitA()">Gửi đăng ký</button>
+      <div class="msg-a" id="msgA"></div>
+    </div>
+
+    <!-- VERSION B -->
+    <div class="panel" id="panelB">
+      <span class="badge badge-b">Phiên bản B · Cảm giác "Đỉnh nóc"</span>
+      <h2>Đăng ký Workshop Gốm</h2>
+      <p class="sub">Thẻ vé sống theo từng nhịp gõ + Âm thanh phản hồi + Pháo giấy chúc mừng.</p>
+
+      <!-- LIVE DIGITAL TICKET -->
+      <div class="ticket-preview" id="ticket">
+        <div class="ticket-top">
+          <span>HOBBEE · THẺ GIỮ CHỖ SỰ KIỆN</span>
+          <span id="ticketCode">#HB-CHỜ</span>
+        </div>
+        <div class="ticket-name" id="ticketName">Tên của bạn sẽ hiện ở đây...</div>
+        <div class="ticket-phone" id="ticketPhone">SĐT: ___ ___ ____</div>
+        <span class="ticket-status" id="ticketStatus">⏳ Đang nhập thông tin</span>
+      </div>
+
+      <label for="nameB">Họ và tên</label>
+      <input class="input-b" id="nameB" type="text" placeholder="Thử gõ tên của bạn..." oninput="liveUpdate()" />
+      <div class="hint" id="hintName"></div>
+
+      <label for="phoneB">Số điện thoại (10 số)</label>
+      <input class="input-b" id="phoneB" type="tel" maxlength="10" placeholder="Thử gõ thiếu số (VD: 090123) rồi bấm nút!" oninput="liveUpdate()" />
+      <div class="hint" id="hintPhone"></div>
+
+      <button class="btn-b" id="btnB" onclick="submitB()">
+        <div class="progress-fill"></div>
+        <span id="btnBText" style="position:relative;z-index:2;">✨ Giữ chỗ ngay cho tôi</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="motion-strip">
+    <div class="m-card" style="transition-delay: 60ms">
+      <h4>1. Luật 300ms (Nhanh &amp; Gọn)</h4>
+      <p>Hover và nút bấm chỉ nên chạy 150–250ms. Bấm nút "Thử Hiệu ứng Rác" ở góc trên để thấy 1,6s gây khó chịu thế nào.</p>
+    </div>
+    <div class="m-card" style="transition-delay: 140ms">
+      <h4>2. Scroll Reveal có tiết chế</h4>
+      <p>3 thẻ này trượt nhẹ 14px khi mở trang — vừa tạo cảm giác mượt mà của Motionsite, vừa không bắt người dùng chờ.</p>
+    </div>
+    <div class="m-card" style="transition-delay: 220ms">
+      <h4>3. Không cản trở CUF</h4>
+      <p>Mọi chuyển động đều phải phục vụ phản hồi, dẫn hướng hoặc xác nhận — tuyệt đối không khóa tay người dùng.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">🎉 Đã giữ chỗ thành công! Kiểm tra Thẻ Vé của bạn phía trên.</div>
+
+  <script>
+    let soundOn = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    function getCtx() { if (!ctx && AudioCtx) ctx = new AudioCtx(); return ctx; }
+
+    function playTone(freq, dur, type = 'sine', vol = 0.08) {
+      if (!soundOn) return;
+      const c = getCtx(); if (!c) return;
+      if (c.state === 'suspended') c.resume();
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, c.currentTime);
+      g.gain.setValueAtTime(vol, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + dur);
+    }
+    function playErrorSound() { playTone(190, 0.14, 'triangle', 0.1); setTimeout(() => playTone(150, 0.18, 'triangle', 0.1), 110); }
+    function playSuccessChord() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 0.35, 'sine', 0.08), i * 70)); }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundToggle').textContent = soundOn ? '🔊 Âm thanh: ĐANG BẬT' : '🔇 Âm thanh: ĐÃ TẮT';
+    }
+
+    let lagOn = false;
+    function toggleLag() {
+      lagOn = !lagOn;
+      document.body.classList.toggle('lag-mode', lagOn);
+      const b = document.getElementById('lagToggle');
+      b.classList.toggle('on', lagOn);
+      b.textContent = lagOn ? '🐌 ĐANG BẬT Hiệu ứng Rác (1.6s lag)' : '🐌 Thử Hiệu ứng Rác (1.6s lag)';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.m-card').forEach(c => c.classList.add('visible'));
+    });
+
+    function setView(mode, el) {
+      document.querySelectorAll('.pill-btn:not(.sound-btn)').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('panelA').style.display = (mode === 'b') ? 'none' : 'block';
+      document.getElementById('panelB').style.display = (mode === 'a') ? 'none' : 'block';
+    }
+
+    function submitA() {
+      const n = document.getElementById('nameA').value.trim();
+      const p = document.getElementById('phoneA').value.trim();
+      document.getElementById('msgA').textContent = (!n || p.length < 10) ? "Lỗi." : "Xong.";
+    }
+
+    function liveUpdate() {
+      playTone(620, 0.03, 'sine', 0.02);
+      const n = document.getElementById('nameB').value.trim();
+      const p = document.getElementById('phoneB').value.replace(/\D/g, '');
+      document.getElementById('phoneB').value = p;
+      document.getElementById('ticketName').textContent = n || "Tên của bạn sẽ hiện ở đây...";
+      document.getElementById('ticketPhone').textContent = p ? `SĐT: ${p}` : "SĐT: ___ ___ ____";
+
+      const hintP = document.getElementById('hintPhone');
+      const phoneEl = document.getElementById('phoneB');
+      phoneEl.classList.remove('error', 'valid');
+      if (p.length > 0 && p.length < 10) {
+        hintP.className = 'hint err';
+        hintP.textContent = `Còn thiếu ${10 - p.length} chữ số nữa là xong!`;
+      } else if (p.length === 10) {
+        phoneEl.classList.add('valid');
+        hintP.className = 'hint ok';
+        hintP.textContent = '✓ Số điện thoại hợp lệ';
+      } else {
+        hintP.textContent = '';
+      }
+    }
+
+    function submitB() {
+      const nameEl = document.getElementById('nameB');
+      const phoneEl = document.getElementById('phoneB');
+      const hintN = document.getElementById('hintName');
+      const hintP = document.getElementById('hintPhone');
+      const btn = document.getElementById('btnB');
+      const btnTxt = document.getElementById('btnBText');
+
+      nameEl.classList.remove('error', 'shake');
+      phoneEl.classList.remove('error', 'shake');
+      hintN.textContent = '';
+
+      let bad = false;
+      if (!nameEl.value.trim()) {
+        nameEl.classList.add('error', 'shake');
+        hintN.className = 'hint err';
+        hintN.textContent = '⚠ Cho mình xin họ tên để in lên Thẻ Vé nhé!';
+        bad = true;
+      }
+      if (phoneEl.value.length !== 10) {
+        phoneEl.classList.add('error', 'shake');
+        hintP.className = 'hint err';
+        hintP.textContent = `⚠ Thiếu ${10 - phoneEl.value.length} số — bạn kiểm tra lại giúp mình nhé!`;
+        bad = true;
+      }
+      if (bad) { playErrorSound(); return; }
+
+      playTone(440, 0.08, 'sine', 0.06);
+      btn.disabled = true;
+      btn.classList.add('loading');
+      btnTxt.textContent = "⏳ Đang khóa chỗ & In thẻ vé...";
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.classList.remove('loading');
+        btnTxt.textContent = "✓ Đã giữ chỗ! Bấm để đặt thêm";
+        document.getElementById('ticketCode').textContent = "#HB-204";
+        const st = document.getElementById('ticketStatus');
+        st.textContent = "🎉 ĐÃ XÁC NHẬN · 09:00 CHỦ NHẬT";
+        st.classList.add('confirmed');
+        const tk = document.getElementById('ticket');
+        tk.classList.remove('shimmer'); void tk.offsetWidth; tk.classList.add('shimmer');
+
+        playSuccessChord();
+        fireConfetti();
+        const t = document.getElementById('toast');
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3200);
+      }, 950);
+    }
+
+    // Lightweight Confetti Burst
+    function fireConfetti() {
+      const c = document.getElementById('confetti');
+      const g = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const cols = ['#9e2a2b', '#1b4332', '#f59e0b', '#10b981', '#3b82f6'];
+      const parts = Array.from({length: 85}, () => ({
+        x: c.width * 0.65, y: c.height * 0.6,
+        vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4,
+        sz: Math.random() * 7 + 4, col: cols[Math.floor(Math.random() * cols.length)],
+        life: 90
+      }));
+      function frame() {
+        g.clearRect(0, 0, c.width, c.height);
+        let alive = false;
+        for (const p of parts) {
+          if (p.life <= 0) continue;
+          alive = true;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.38; p.life--;
+          g.fillStyle = p.col; g.fillRect(p.x, p.y, p.sz, p.sz * 0.6);
+        }
+        if (alive) requestAnimationFrame(frame);
+        else g.clearRect(0, 0, c.width, c.height);
+      }
+      frame();
+    }
+  </script>
+</body>
+</html>

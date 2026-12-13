@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Buổi 15 (Grand Finale) — Creative Expo Stage &amp; 7 Danh Hiệu</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 70%);
+      color: #f8fafc; padding: 20px; overflow-x: hidden;
+    }
+    canvas#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+
+    .topbar {
+      max-width: 1180px; margin: 0 auto 18px; background: rgba(255,255,255,0.07); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; color: #fbbf24; }
+    .topbar p { margin: 3px 0 0; font-size: 12.5px; color: #cbd5e1; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+    .tab.active { background: #fbbf24; color: #111827; border-color: #fbbf24; }
+
+    .panel { max-width: 1180px; margin: 0 auto; display: none; }
+    .panel.active { display: block; }
+
+    /* TAB 1: EXPO ROTATION TIMER */
+    .expo-stage {
+      background: rgba(0,0,0,0.42); border: 2px solid rgba(251,191,36,0.45);
+      border-radius: 22px; padding: 34px 24px; text-align: center;
+    }
+    .round-badge {
+      display: inline-block; background: #fbbf24; color: #111827; padding: 6px 16px;
+      border-radius: 999px; font-weight: 900; font-size: 13px; letter-spacing: .5px; margin-bottom: 10px;
+    }
+    .clock { font-size: clamp(68px, 14vw, 128px); font-weight: 900; font-variant-numeric: tabular-nums; margin: 10px 0 20px; color: #fff; }
+    .role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 780px; margin: 0 auto 24px; }
+    .role-card { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 14px 18px; }
+    .role-card strong { display: block; font-size: 14px; color: #38bdf8; margin-bottom: 4px; }
+    .btn { padding: 11px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.08); color: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer; margin: 4px; }
+    .btn.primary { background: #10b981; color: #052e16; border-color: #10b981; }
+    .btn.gold { background: #fbbf24; color: #111827; border-color: #fbbf24; }
+
+    /* TAB 2: 7 AWARDS CEREMONY */
+    .awards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+    .award-card {
+      background: rgba(255,255,255,0.07); border: 1.5px solid rgba(255,255,255,0.15);
+      border-radius: 16px; padding: 18px; transition: all .25s ease;
+    }
+    .award-card.crowned {
+      background: linear-gradient(135deg, rgba(251,191,36,0.22), rgba(158,42,43,0.35));
+      border-color: #fbbf24; box-shadow: 0 10px 28px rgba(251,191,36,0.25);
+    }
+    .award-title { font-size: 16px; font-weight: 800; color: #fbbf24; margin-bottom: 4px; }
+    .award-desc { font-size: 12.5px; color: #cbd5e1; margin-bottom: 12px; }
+    .award-row { display: flex; gap: 8px; }
+    .award-row input {
+      flex: 1; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(0,0,0,0.35); color: #fff; font-size: 13px;
+    }
+    .crown-btn {
+      padding: 9px 12px; border-radius: 8px; border: none; background: #fbbf24; color: #111827;
+      font-weight: 800; font-size: 12.5px; cursor: pointer;
+    }
+    .winner-banner { margin-top: 10px; font-size: 14px; font-weight: 800; color: #fde68a; display: none; }
+    .award-card.crowned .winner-banner { display: block; }
+
+    /* TAB 3: GATE 5 HANDOVER CHECKLIST */
+    .check-card { background: #fff; color: #1f2937; border-radius: 18px; padding: 26px; max-width: 780px; margin: 0 auto; }
+    .check-card h2 { margin: 0 0 6px; color: #9e2a2b; }
+    .chk-item { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-bottom: 1px dashed #e5e7eb; font-size: 14.5px; }
+    .chk-item input { width: 20px; height: 20px; margin-top: 2px; cursor: pointer; }
+  
+    :where(button, input, select, a, [tabindex]):focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="topbar">
+    <div>
+      <h1>Buổi 15 · GRAND FINALE: CREATIVE EXPO &amp; LỄ TRAO DANH HIỆU (GATE 5)</h1>
+      <p>Sân khấu điều phối 2 lượt triển lãm chéo, vinh danh 7 Danh hiệu lớp học (kèm pháo giấy) và chốt Handover Gate 5.</p>
+    </div>
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('expo', this)">🎪 1. Điều phối Expo 2 Lượt</button>
+      <button class="tab" onclick="showTab('awards', this)">🏆 2. Lễ Trao 10 Giải (1,5tr)</button>
+      <button class="tab" onclick="showTab('gate5', this)">📦 3. Checklist Gate 5</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: EXPO TIMER -->
+  <div class="panel active" id="tab-expo">
+    <div class="expo-stage">
+      <div class="round-badge" id="roundBadge">LƯỢT 1 · TRIỂN LÃM CHÉO (30 PHÚT)</div>
+      <div class="clock" id="clock">30:00</div>
+      <div class="role-grid">
+        <div class="role-card">
+          <strong>🎙 ĐỨNG BOOTH THUYẾT TRÌNH (2–3'/khách)</strong>
+          <span id="boothGroup">Sinh viên STT LẺ (01, 03, 05, …)</span>
+        </div>
+        <div class="role-card">
+          <strong>🚶‍♂️ THAM QUAN &amp; TRẢI NGHIỆM THẬT</strong>
+          <span id="visitGroup">Sinh viên STT CHẴN (02, 04, 06, …)</span>
+        </div>
+      </div>
+      <div>
+        <button class="btn primary" onclick="startClock()">▶ Bắt đầu lượt</button>
+        <button class="btn" onclick="pauseClock()">⏸ Tạm dừng</button>
+        <button class="btn gold" onclick="switchRound()">🔄 Đảo vai sang Lượt 2 (30:00)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 7 AWARDS -->
+  <div class="panel" id="tab-awards">
+    <div class="awards-grid" id="awardsGrid"></div>
+  </div>
+
+  <!-- TAB 3: GATE 5 HANDOVER -->
+  <div class="panel" id="tab-gate5">
+    <div class="check-card">
+      <h2>📦 Checklist Nghiệm Thu &amp; Bàn Giao Cuối Kỳ (Gate 5)</h2>
+      <p style="color:#6b7280;margin:0 0 16px;font-size:13.5px;">Sinh viên rà soát đủ 5 hạng mục sau trong thư mục cá nhân trước khi rời lớp:</p>
+      <label class="chk-item"><input type="checkbox" /> <span><strong>1. Website phiên bản cuối:</strong> URL sống mở được mượt mà trên cả Desktop &amp; Mobile 390px.</span></label>
+      <label class="chk-item"><input type="checkbox" /> <span><strong>2. Case Study hoàn chỉnh:</strong> Kể rõ câu chuyện Problem → F01/F02 → Before/After → Decision → Failure &amp; Lesson.</span></label>
+      <label class="chk-item"><input type="checkbox" /> <span><strong>3. File README / Giới thiệu dự án:</strong> Hướng dẫn cách chạy, phạm vi mô phỏng trung thực.</span></label>
+      <label class="chk-item"><input type="checkbox" /> <span><strong>4. Toàn bộ hồ sơ minh chứng (B10–B15):</strong> Đủ phiếu thử thách, video/ảnh Before–After, Decision Log.</span></label>
+      <label class="chk-item"><input type="checkbox" /> <span><strong>5. Phiếu B15 đã điền phản hồi khách tham quan:</strong> Hoàn tất xác nhận bàn giao Gate 5.</span></label>
+    </div>
+  </div>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + id).classList.add('active');
+    }
+
+    // Timer
+    let round = 1, left = 1800, iv = null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    function tone(f, d, v = 0.08) {
+      if (!ctx && AudioCtx) ctx = new AudioCtx();
+      if (!ctx) return; if (ctx.state === 'suspended') ctx.resume();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + d);
+    }
+    function fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((f,i) => setTimeout(() => tone(f, 0.35, 0.09), i*90)); }
+    function renderClock() {
+      const m = String(Math.floor(left/60)).padStart(2,'0'), s = String(left%60).padStart(2,'0');
+      document.getElementById('clock').textContent = `${m}:${s}`;
+    }
+    function startClock() {
+      if (iv) return; tone(660, 0.12);
+      iv = setInterval(() => { if (left > 0) { left--; renderClock(); } else { pauseClock(); fanfare(); } }, 1000);
+    }
+    function pauseClock() { clearInterval(iv); iv = null; }
+    function switchRound() {
+      pauseClock(); round = round === 1 ? 2 : 1; left = 1800; renderClock();
+      document.getElementById('roundBadge').textContent = `LƯỢT ${round} · TRIỂN LÃM CHÉO (30 PHÚT)`;
+      document.getElementById('boothGroup').textContent = round === 1 ? 'Sinh viên STT LẺ (01, 03, 05, …)' : 'Sinh viên STT CHẴN (02, 04, 06, …)';
+      document.getElementById('visitGroup').textContent = round === 1 ? 'Sinh viên STT CHẴN (02, 04, 06, …)' : 'Sinh viên STT LẺ (01, 03, 05, …)';
+      tone(784, 0.18);
+    }
+
+    // 10 Awards (1.500.000đ)
+    const awards = [
+      { id: 1, title: "🏆 1. Quán Quân Creative Expo · 300.000đ", desc: "Yêu thích & Toàn diện nhất (50% lớp vote + 50% GV)." },
+      { id: 2, title: "🚀 2. Lột Xác Ngoạn Mục Nhất · 200.000đ", desc: "Most Improved từ Giữa kỳ đến Buổi 15." },
+      { id: 3, title: "💛 3. Câu Chuyện Trung Thực Nhất · 200.000đ", desc: "Most Honest Design Story & Lesson." },
+      { id: 4, title: "🎯 4. Thấu Hiểu Người Dùng Nhất · 150.000đ", desc: "Best User Insight dựa trên bằng chứng thật." },
+      { id: 5, title: "📱 5. Chuyển Hóa Mobile Xuất Sắc · 150.000đ", desc: "Best Responsive Transformation trên 390px." },
+      { id: 6, title: "✨ 6. Khoảnh Khắc Alive Tinh Tế · 100.000đ", desc: "Best Microinteraction & Luật 300ms (Buổi 10)." },
+      { id: 7, title: "🎨 7. Làm Chủ AI Sáng Tạo Nhất · 100.000đ", desc: "Best Phương án 4 tự quyết (Buổi 11)." },
+      { id: 8, title: "💾 8. Trải Nghiệm Thật Mượt Nhất · 100.000đ", desc: "Best LocalStorage & Empty State (Buổi 12)." },
+      { id: 9, title: "🔥 9. Thánh Săn Lỗi Xuất Sắc · 100.000đ", desc: "Best Bug Hunter có bằng chứng (Buổi 13)." },
+      { id: 10, title: "🔄 10. Phục Hồi Khi Lỗi Tốt Nhất · 100.000đ", desc: "Best Error Recovery & Bàn Mổ (Buổi 14)." }
+    ];
+
+    document.getElementById('awardsGrid').innerHTML = awards.map(a => `
+      <div class="award-card" id="aw-${a.id}">
+        <div class="award-title">${a.title}</div>
+        <div class="award-desc">${a.desc}</div>
+        <div class="award-row">
+          <input id="in-${a.id}" type="text" placeholder="Nhập tên SV / Dự án đoạt giải..." />
+          <button class="crown-btn" onclick="crown(${a.id})">🎉 Trao giải</button>
+        </div>
+        <div class="winner-banner" id="win-${a.id}"></div>
+      </div>
+    `).join('');
+
+    function crown(id) {
+      const name = document.getElementById('in-' + id).value.trim() || "Tập thể lớp MMC1104";
+      document.getElementById('aw-' + id).classList.add('crowned');
+      document.getElementById('win-' + id).textContent = `🏆 VINH DANH: ${name}`;
+      fanfare();
+      fireConfetti();
+    }
+
+    function fireConfetti() {
+      const c = document.getElementById('confetti'), g = c.getContext('2d');
+      c.width = window.innerWidth; c.height = window.innerHeight;
+      const cols = ['#fbbf24', '#ef4444', '#10b981', '#38bdf8', '#f472b6'];
+      const parts = Array.from({length: 95}, () => ({
+        x: c.width * 0.5, y: c.height * 0.45,
+        vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 4,
+        sz: Math.random() * 7 + 4, col: cols[Math.floor(Math.random() * cols.length)], life: 95
+      }));
+      function frame() {
+        g.clearRect(0, 0, c.width, c.height);
+        let alive = false;
+        for (const p of parts) {
+          if (p.life <= 0) continue; alive = true;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.36; p.life--;
+          g.fillStyle = p.col; g.fillRect(p.x, p.y, p.sz, p.sz * 0.6);
+        }
+        if (alive) requestAnimationFrame(frame); else g.clearRect(0, 0, c.width, c.height);
+      }
+      frame();
+    }
+  </script>
+</body>
+</html>

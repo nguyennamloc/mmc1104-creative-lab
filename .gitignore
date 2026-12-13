@@ -1,0 +1,13 @@
+# macOS & Windows
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors & logs
+.vscode/
+.idea/
+*.log
+npm-debug.log*
+
+# Dependencies (none required for static deployment)
+node_modules/

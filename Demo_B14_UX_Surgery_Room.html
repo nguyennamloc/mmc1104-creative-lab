@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Buổi 14 (Double-WOW) — UX Surgery Room &amp; Live Triage</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #0b1120; color: #f8fafc; padding: 18px; }
+    .topbar {
+      max-width: 1180px; margin: 0 auto 16px; background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; color: #38bdf8; }
+    .topbar p { margin: 3px 0 0; font-size: 12.5px; color: #cbd5e1; }
+
+    .layout { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 350px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+    .timer-box {
+      background: #111827; border: 2px solid #38bdf8; border-radius: 18px; padding: 20px; text-align: center;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.4);
+    }
+    .silent-badge {
+      display: inline-block; background: #7f1d1d; color: #fecaca; padding: 5px 12px;
+      border-radius: 999px; font-size: 11.5px; font-weight: 800; letter-spacing: .5px; margin-bottom: 10px;
+    }
+    .clock { font-size: 64px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 6px 0 14px; color: #fff; }
+    .clock.urgent { color: #fbbf24; }
+    .t-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; }
+    .btn {
+      padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08); color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    }
+    .btn.start { background: #10b981; color: #052e16; border-color: #10b981; }
+    .btn.foul { background: #dc2626; border-color: #f87171; width: 100%; margin-top: 6px; font-size: 13px; }
+    .foul-count { margin-top: 8px; font-size: 12.5px; color: #fca5a5; font-weight: 700; }
+
+    .triage-panel {
+      background: #fff; color: #1f2937; border-radius: 18px; padding: 22px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.3);
+    }
+    .triage-panel h2 { margin: 0 0 4px; font-size: 18px; color: #9e2a2b; }
+    .triage-panel .sub { margin: 0 0 16px; font-size: 13px; color: #6b7280; }
+
+    .finding {
+      border: 1.5px solid #e5e7eb; border-radius: 12px; padding: 14px; margin-bottom: 12px;
+      transition: border-color .2s, background .2s;
+    }
+    .finding.st-keep { border-color: #10b981; background: #ecfdf5; }
+    .finding.st-now { border-color: #dc2626; background: #fef2f2; }
+    .finding.st-later { border-color: #f59e0b; background: #fffbeb; }
+    .finding.st-reject { border-color: #4b5563; background: #f3f4f6; }
+
+    .f-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .f-tag { font-size: 11px; font-weight: 800; color: #1b4332; text-transform: uppercase; }
+    .f-txt { font-size: 14px; font-weight: 700; margin: 4px 0 10px; }
+    .dec-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .d-btn {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid #d1d5db; background: #fff;
+      font-size: 12px; font-weight: 800; cursor: pointer;
+    }
+    .d-btn.active-keep { background: #10b981; color: #fff; border-color: #10b981; }
+    .d-btn.active-now { background: #dc2626; color: #fff; border-color: #dc2626; }
+    .d-btn.active-later { background: #f59e0b; color: #78350f; border-color: #f59e0b; }
+    .d-btn.active-reject { background: #374151; color: #fff; border-color: #374151; }
+
+    .reason-in {
+      display: none; width: 100%; margin-top: 8px; padding: 8px 10px;
+      border: 1px solid #9ca3af; border-radius: 8px; font-size: 12.5px;
+    }
+    .reason-in.show { display: block; }
+
+    .surgery-box {
+      margin-top: 16px; background: #f8fafc; border: 1.5px dashed #0284c7;
+      border-radius: 14px; padding: 14px 16px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .surgery-btn {
+      background: #0284c7; color: #fff; border: none; padding: 10px 16px;
+      border-radius: 10px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+  
+    :where(button, input, select, a, [tabindex]):focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>Buổi 14 · DOUBLE-WOW: Phòng Phẫu Thuật Trải Nghiệm (UX Surgery Room)</h1>
+      <p>Mỗi ca mổ đúng <strong>03:00</strong> — Chủ dự án im lặng quan sát bạn test, sau đó cả lớp cùng phân loại Triage 4 phát hiện!</p>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- OPERATING TABLE TIMER -->
+    <div class="timer-box">
+      <div class="silent-badge">🤐 LUẬT PHÒNG MỔ: CHỦ WEB CẤM NÓI</div>
+      <div class="clock" id="clock">03:00</div>
+      <div class="t-btns">
+        <button class="btn start" onclick="startClock()">▶ Bắt đầu ca mổ</button>
+        <button class="btn" onclick="pauseClock()">⏸ Dừng</button>
+        <button class="btn" onclick="resetClock()">↺ 03:00</button>
+      </div>
+      <button class="btn foul" onclick="callFoul()">🚨 Bấm phạt: Chủ web vừa giải thích hộ!</button>
+      <div class="foul-count" id="foulText">Số lần phạm quy giải thích hộ: 0</div>
+    </div>
+
+    <!-- LIVE TRIAGE BOARD -->
+    <div class="triage-panel">
+      <h2>🩺 Bảng Phân Loại Triage Mẫu (Chốt Gate 4)</h2>
+      <p class="sub">Thử chọn quyết định cho 4 phát hiện vừa quan sát trên bàn mổ — đặc biệt thử bấm <strong>REJECT</strong>!</p>
+
+      <div id="findings"></div>
+
+      <div class="surgery-box">
+        <div>
+          <strong style="font-size:14px;color:#0369a1;">⚡ Ví dụ “Thay đổi nhỏ nhất – Tác động lớn nhất”:</strong>
+          <div id="surgeryResult" style="font-size:13px;color:#334155;margin-top:4px;">
+            Hiện tại (Before): Nút CTA ghi “Tiếp tục” nằm dưới phần mô tả dài → 3/4 người test bỏ qua.
+          </div>
+        </div>
+        <button class="surgery-btn" id="surgBtn" onclick="toggleSurgery()">✨ Áp dụng Phẫu thuật (After)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let left = 180, iv = null, fouls = 0, fixed = false;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    function beep(f, d) {
+      if (!ctx && AudioCtx) ctx = new AudioCtx();
+      if (!ctx) return; if (ctx.state === 'suspended') ctx.resume();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; g.gain.value = 0.09;
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + d);
+    }
+
+    function renderClock() {
+      const m = String(Math.floor(left/60)).padStart(2,'0'), s = String(left%60).padStart(2,'0');
+      const el = document.getElementById('clock');
+      el.textContent = `${m}:${s}`;
+      el.classList.toggle('urgent', left <= 15 && left > 0);
+    }
+    function startClock() {
+      if (iv) return;
+      beep(660, 0.1);
+      iv = setInterval(() => {
+        if (left > 0) { left--; if (left <= 5 && left > 0) beep(880, 0.08); renderClock(); }
+        else { pauseClock(); beep(440, 0.5); }
+      }, 1000);
+    }
+    function pauseClock() { clearInterval(iv); iv = null; }
+    function resetClock() { pauseClock(); left = 180; renderClock(); }
+    function callFoul() {
+      fouls++;
+      beep(220, 0.25);
+      document.getElementById('foulText').textContent = `🚨 Số lần phạm quy giải thích hộ: ${fouls} (Hãy để người dùng tự tìm!)`;
+    }
+
+    const items = [
+      { id: 1, tag: "1. Phát hiện từ người dùng", txt: "Người test dừng 10 giây không biết bấm vào đâu để xem chi tiết." },
+      { id: 2, tag: "2. Phát hiện Responsive", txt: "Trên Mobile 390px, nút Đặt lịch bị đẩy xuống dưới màn hình thứ 2." },
+      { id: 3, tag: "3. Phát hiện trạng thái UI", txt: "Khi bấm Lưu, thanh Toast hiện 1 giây rồi biến mất quá nhanh." },
+      { id: 4, tag: "4. Đề xuất góp ý từ lớp", txt: "Nên làm thêm tính năng Chat trực tiếp với Admin và Dark Mode." }
+    ];
+
+    function setDec(id, dec, btn) {
+      const card = document.getElementById('f-' + id);
+      card.className = 'finding st-' + dec;
+      card.querySelectorAll('.d-btn').forEach(b => b.className = 'd-btn');
+      btn.className = 'd-btn active-' + dec;
+      const rin = document.getElementById('rin-' + id);
+      rin.classList.toggle('show', dec === 'reject');
+    }
+
+    function toggleSurgery() {
+      fixed = !fixed;
+      document.getElementById('surgBtn').textContent = fixed ? '↺ Xem lại Before' : '✨ Áp dụng Phẫu thuật (After)';
+      document.getElementById('surgeryResult').innerHTML = fixed
+        ? '<span style="color:#065f46;font-weight:700;">Sau phẫu thuật (After):</span> Chỉ đổi nhãn nút thành “Xem lịch &amp; Giữ chỗ ngay” và ghim lên đầu thẻ Mobile → 4/4 người test bấm trúng trong 3 giây!'
+        : 'Hiện tại (Before): Nút CTA ghi “Tiếp tục” nằm dưới phần mô tả dài → 3/4 người test bỏ qua.';
+    }
+
+    document.getElementById('findings').innerHTML = items.map(it => `
+      <div class="finding" id="f-${it.id}">
+        <div class="f-tag">${it.tag}</div>
+        <div class="f-txt">${it.txt}</div>
+        <div class="dec-row">
+          <button class="d-btn" onclick="setDec(${it.id},'keep',this)">KEEP</button>
+          <button class="d-btn" onclick="setDec(${it.id},'now',this)">FIX NOW</button>
+          <button class="d-btn" onclick="setDec(${it.id},'later',this)">FIX LATER</button>
+          <button class="d-btn" onclick="setDec(${it.id},'reject',this)">REJECT — WITH REASON</button>
+        </div>
+        <input class="reason-in" id="rin-${it.id}" type="text" placeholder="Nhập lý do từ chối có căn cứ (VD: Vượt phạm vi V0 / Đã đẩy ra Out-of-Scope ở Gate 1)..." />
+      </div>
+    `).join('');
+  </script>
+</body>
+</html>

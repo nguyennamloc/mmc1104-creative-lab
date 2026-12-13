@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demo Buổi 13 (Double-WOW) — Break Your Website Day: 7 Đòn Phá Web</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #0b1120; color: #f8fafc; padding: 18px; }
+    .topbar {
+      max-width: 1180px; margin: 0 auto 16px; background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 16px; padding: 14px 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .topbar h1 { margin: 0; font-size: 18px; color: #f87171; }
+    .topbar p { margin: 3px 0 0; font-size: 12.5px; color: #cbd5e1; }
+
+    .attack-bar {
+      max-width: 1180px; margin: 0 auto 18px; background: rgba(239,68,68,0.1);
+      border: 1.5px solid #ef4444; border-radius: 14px; padding: 14px 18px;
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    }
+    .attack-bar span { font-size: 12.5px; font-weight: 800; color: #fca5a5; margin-right: 6px; }
+    .atk-btn {
+      padding: 8px 13px; border-radius: 10px; border: 1px solid #f87171; background: #7f1d1d;
+      color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; transition: transform .1s;
+    }
+    .atk-btn:hover { background: #dc2626; transform: translateY(-1px); }
+    .atk-btn.reset { background: #1e293b; border-color: #64748b; color: #e2e8f0; }
+
+    .grid {
+      max-width: 1180px; margin: 0 auto; display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 22px;
+    }
+    .arena-card {
+      background: #fff; color: #1f2937; border-radius: 18px; padding: 22px;
+      border: 2px solid #e5e7eb; transition: width .3s ease; overflow: visible;
+    }
+    .arena-card.narrow { width: min(100%, 320px); margin: 0 auto; border-color: #f59e0b; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .badge-weak { background: #fee2e2; color: #b91c1c; }
+    .badge-strong { background: #d1fae5; color: #065f46; }
+
+    .product-box {
+      border: 1px solid #e5e7eb; border-radius: 12px; padding: 14px; margin-bottom: 14px;
+      display: flex; gap: 14px; align-items: center;
+    }
+    .arena-card.narrow .strong-box { flex-direction: column; align-items: flex-start; }
+    .thumb {
+      width: 84px; height: 84px; border-radius: 10px; background: #e2e8f0; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 28px; overflow: hidden;
+    }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .title-weak { font-weight: 800; font-size: 16px; white-space: nowrap; }
+    .title-strong { font-weight: 800; font-size: 16px; overflow-wrap: anywhere; word-break: break-word; }
+
+    input { width: 100%; padding: 10px 12px; border: 1.5px solid #d1d5db; border-radius: 8px; margin-bottom: 10px; font-size: 13.5px; }
+    .btn-submit { width: 100%; padding: 11px; border-radius: 9px; border: none; font-weight: 800; cursor: pointer; font-size: 14px; }
+    .btn-weak { background: #4b5563; color: #fff; }
+    .btn-strong { background: #1b4332; color: #fff; }
+    .btn-strong:disabled { opacity: 0.65; cursor: wait; }
+
+    .log-box {
+      margin-top: 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
+      padding: 10px 12px; font-size: 12.5px; min-height: 62px; max-height: 130px; overflow-y: auto;
+    }
+    .err-inline { font-size: 12.5px; color: #dc2626; font-weight: 700; margin: -4px 0 8px; display: none; }
+    .err-inline.show { display: block; }
+  
+    :where(button, input, select, a, [tabindex]):focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>Buổi 13 · DOUBLE-WOW: Máy Phá Web 7 Đòn (Web Mong Manh vs. Web Bất Bại)</h1>
+      <p>Thầy bấm từng nút “Tấn công” bên dưới ngay trên máy chiếu để cả lớp thấy <strong>website không test biên sẽ sập thảm hại thế nào!</strong></p>
+    </div>
+    <button class="atk-btn reset" onclick="resetAll()">↺ Hồi phục hiện trạng ban đầu</button>
+  </div>
+
+  <div class="attack-bar">
+    <span>⚡ PHÓNG ĐÒN TEST BIÊN:</span>
+    <button class="atk-btn" onclick="atkDoubleClick()">💣 1. Spam bấm nút 5 lần</button>
+    <button class="atk-btn" onclick="atkLongText()">📏 2. Bơm tên siêu dài 120 ký tự</button>
+    <button class="atk-btn" onclick="atkBrokenImg()">🖼 3. Phá link ảnh 404</button>
+    <button class="atk-btn" onclick="atkNarrow()">📱 4. Ép màn hình 320px</button>
+    <button class="atk-btn" onclick="atkBadInput()">⚠ 5. Nhập sai định dạng</button>
+  </div>
+
+  <div class="grid">
+    <!-- WEAK WEBSITE -->
+    <div class="arena-card" id="cardWeak">
+      <span class="badge badge-weak">❌ Website Mong Manh (Chưa test biên)</span>
+      <div class="product-box">
+        <div class="thumb" id="thumbWeak">🏺</div>
+        <div style="min-width:0;">
+          <div class="title-weak" id="titleWeak">Workshop Nặn Gốm Cuối Tuần</div>
+          <div style="font-size:12.5px;color:#6b7280;">320.000đ · Quận 1</div>
+        </div>
+      </div>
+      <input id="inWeak" type="text" placeholder="Nhập SĐT đặt chỗ..." />
+      <button class="btn-submit btn-weak" id="btnWeak" onclick="submitWeak()">Đặt chỗ ngay</button>
+      <div class="log-box" id="logWeak"><em>Chờ thao tác...</em></div>
+    </div>
+
+    <!-- STRONG WEBSITE -->
+    <div class="arena-card" id="cardStrong">
+      <span class="badge badge-strong">✅ Website Bất Bại (Đã vá lỗi biên)</span>
+      <div class="product-box strong-box">
+        <div class="thumb" id="thumbStrong">🏺</div>
+        <div style="min-width:0;flex:1;">
+          <div class="title-strong" id="titleStrong">Workshop Nặn Gốm Cuối Tuần</div>
+          <div style="font-size:12.5px;color:#6b7280;">320.000đ · Quận 1</div>
+        </div>
+      </div>
+      <input id="inStrong" type="text" placeholder="Nhập SĐT đặt chỗ (10 số)..." />
+      <div class="err-inline" id="errStrong"></div>
+      <button class="btn-submit btn-strong" id="btnStrong" onclick="submitStrong()">Đặt chỗ ngay</button>
+      <div class="log-box" id="logStrong"><em>Chờ thao tác...</em></div>
+    </div>
+  </div>
+
+  <script>
+    let weakOrders = 0, strongOrders = 0, strongBusy = false;
+
+    function submitWeak() {
+      const val = document.getElementById('inWeak').value;
+      if (!/^\d{10}$/.test(val)) {
+        document.getElementById('inWeak').value = ''; // Bad UX: wipes user input!
+        document.getElementById('logWeak').innerHTML = `<span style="color:#dc2626">❌ Lỗi! (Và đã xóa sạch ô bạn vừa gõ!)</span>`;
+        return;
+      }
+      weakOrders++;
+      const log = document.getElementById('logWeak');
+      log.innerHTML = (weakOrders === 1 ? '' : log.innerHTML + '<br/>') +
+        `⚠ Tạo đơn #${100 + weakOrders} (Trùng đơn nếu bấm nhanh!)`;
+    }
+
+    function submitStrong() {
+      if (strongBusy) return;
+      const inp = document.getElementById('inStrong');
+      const err = document.getElementById('errStrong');
+      if (!/^\d{10}$/.test(inp.value.trim())) {
+        err.textContent = `⚠ SĐT "${inp.value || '(trống)'}" chưa đủ 10 số — Đã giữ nguyên dữ liệu để bạn sửa nhanh!`;
+        err.classList.add('show');
+        return;
+      }
+      err.classList.remove('show');
+      strongBusy = true;
+      const btn = document.getElementById('btnStrong');
+      btn.disabled = true; btn.textContent = '⏳ Đang khóa nút chống trùng...';
+      setTimeout(() => {
+        strongBusy = false; btn.disabled = false; btn.textContent = 'Đặt chỗ ngay';
+        strongOrders++;
+        document.getElementById('logStrong').innerHTML =
+          `<span style="color:#065f46;font-weight:700;">✓ Chỉ tạo ĐÚNG 1 đơn #${200 + strongOrders} dù bấm nhiều lần!</span>`;
+      }, 700);
+    }
+
+    function atkDoubleClick() {
+      document.getElementById('inWeak').value = '0901234567';
+      document.getElementById('inStrong').value = '0901234567';
+      weakOrders = 0; strongOrders = 0;
+      document.getElementById('logWeak').innerHTML = '';
+      for (let i = 0; i < 5; i++) { submitWeak(); submitStrong(); }
+    }
+
+    function atkLongText() {
+      const longStr = "Workshop_Nan_Gom_Thu_Cong_Va_Trang_Men_Co_Ban_Sieu_Dai_Khong_Dau_Cach_Cho_Nguoi_Moi_Bat_Dau_Tai_Quan_1_TPHCM";
+      document.getElementById('titleWeak').textContent = longStr;
+      document.getElementById('titleStrong').textContent = longStr;
+      document.getElementById('logWeak').innerHTML = '<span style="color:#dc2626">💥 Chữ tràn ra ngoài khung card!</span>';
+      document.getElementById('logStrong').innerHTML = '<span style="color:#065f46">✓ Tự động ngắt dòng (word-break: break-word) gọn đẹp!</span>';
+    }
+
+    function atkBrokenImg() {
+      document.getElementById('thumbWeak').innerHTML = '<img src="https://khong-ton-tai.invalid/anh.jpg" alt="anh_loi.jpg" />';
+      document.getElementById('thumbStrong').innerHTML =
+        `<img src="https://khong-ton-tai.invalid/anh.jpg" onerror="this.parentElement.innerHTML='<div style=\\'font-size:11px;text-align:center;color:#065f46;font-weight:700;padding:6px\\'>🏺 Ảnh dự phòng<br/>An toàn</div>'" />`;
+      document.getElementById('logWeak').innerHTML = '<span style="color:#dc2626">💥 Lộ icon ảnh rách!</span>';
+      document.getElementById('logStrong').innerHTML = '<span style="color:#065f46">✓ Tự chuyển sang khung dự phòng (fallback), không sập layout!</span>';
+    }
+
+    function atkNarrow() {
+      document.getElementById('cardWeak').classList.toggle('narrow');
+      document.getElementById('cardStrong').classList.toggle('narrow');
+    }
+
+    function atkBadInput() {
+      document.getElementById('inWeak').value = '090abc';
+      document.getElementById('inStrong').value = '090abc';
+      submitWeak(); submitStrong();
+    }
+
+    function resetAll() {
+      weakOrders = 0; strongOrders = 0; strongBusy = false;
+      document.getElementById('cardWeak').classList.remove('narrow');
+      document.getElementById('cardStrong').classList.remove('narrow');
+      document.getElementById('titleWeak').textContent = 'Workshop Nặn Gốm Cuối Tuần';
+      document.getElementById('titleStrong').textContent = 'Workshop Nặn Gốm Cuối Tuần';
+      document.getElementById('thumbWeak').textContent = '🏺';
+      document.getElementById('thumbStrong').textContent = '🏺';
+      document.getElementById('inWeak').value = '';
+      document.getElementById('inStrong').value = '';
+      document.getElementById('errStrong').classList.remove('show');
+      document.getElementById('logWeak').innerHTML = '<em>Chờ thao tác...</em>';
+      document.getElementById('logStrong').innerHTML = '<em>Chờ thao tác...</em>';
+    }
+  </script>
+</body>
+</html>

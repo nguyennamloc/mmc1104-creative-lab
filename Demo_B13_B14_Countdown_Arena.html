@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đồng Hồ Đấu Trường Lớp Học — Buổi 10–15 (MMC1104)</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: #0f172a; color: #f8fafc;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px;
+      text-align: center; transition: background .4s ease;
+    }
+    body.sprint-mode {
+      background: radial-gradient(circle at center, #7f1d1d 0%, #3b0a0a 70%, #140404 100%);
+    }
+    .badge {
+      padding: 7px 16px; border-radius: 999px; background: rgba(251,191,36,0.18);
+      color: #fbbf24; font-weight: 800; font-size: 13px; letter-spacing: 1px; margin-bottom: 12px;
+    }
+    body.sprint-mode .badge { background: #fbbf24; color: #7f1d1d; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    p { margin: 0 0 24px; color: #cbd5e1; font-size: 15px; max-width: 680px; line-height: 1.5; }
+    .scoreboard {
+      background: rgba(0,0,0,0.42); border: 2px solid rgba(255,255,255,0.16);
+      border-radius: 24px; padding: 24px 48px; margin: 6px 0 24px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    }
+    body.sprint-mode .scoreboard { border-color: #fbbf24; box-shadow: 0 0 60px rgba(158,42,43,0.55); }
+    .match-label { font-size: 13px; letter-spacing: 2px; color: #fbbf24; font-weight: 800; margin-bottom: 4px; display: none; }
+    body.sprint-mode .match-label { display: block; }
+    .timer {
+      font-size: clamp(72px, 16vw, 148px); font-weight: 900; font-variant-numeric: tabular-nums;
+      letter-spacing: 4px; text-shadow: 0 0 40px rgba(56,189,248,0.35);
+    }
+    body.sprint-mode .timer { color: #fff; text-shadow: 0 0 45px rgba(251,191,36,0.55); }
+    .timer.urgent { color: #fbbf24 !important; animation: pulse 0.8s infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+
+    .presets, .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
+    button {
+      padding: 12px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08); color: #fff; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+    button.sprint-btn { border-color: #9e2a2b; background: rgba(158,42,43,0.35); color: #fecaca; }
+    button.active { background: #fbbf24; color: #111827; border-color: #fbbf24; }
+    button.primary { background: #10b981; color: #052e16; border-color: #10b981; }
+    button.danger { background: #9e2a2b; color: #fff; border-color: #9e2a2b; }
+  
+    :where(button, input, select, a, [tabindex]):focus-visible { outline: 3px solid #fbbf24; outline-offset: 2px; }
+  </style>
+</head>
+<body class="sprint-mode">
+  <div class="badge" id="modeBadge">⚡ FINAL SPRINT · 5 PHÚT NƯỚC RÚT CUỐI GIỜ</div>
+  <h1 id="modeTitle">5 PHÚT NƯỚC RÚT — HOÀN THIỆN KHOẢNH KHẮC ĐẮT GIÁ NHẤT!</h1>
+  <p id="modeDesc">Ai hoàn thành nâng cấp cuối giờ + quay xong Video 20–30s hãy đứng dậy giơ cao phiếu thử thách!</p>
+
+  <div class="presets">
+    <button class="sprint-btn active" onclick="setMode(300, true, '⚡ FINAL SPRINT · 5 PHÚT NƯỚC RÚT CUỐI GIỜ', '5 PHÚT NƯỚC RÚT — HOÀN THIỆN KHOẢNH KHẮC ĐẮT GIÁ NHẤT!', 'Ai hoàn thành nâng cấp cuối giờ + quay xong Video 20–30s hãy đứng dậy giơ cao phiếu thử thách!', this)">⚡ Nước rút cuối giờ (05:00)</button>
+    <button onclick="setMode(720, false, 'BUỔI 13 · BUG HUNT ARENA', '12 PHÚT SĂN LỖI — TÌM RA CHỖ YẾU NHẤT CỦA WEB BẠN!', 'Mọi lỗi phải có Screenshot / Video và bước tái hiện rõ ràng.', this)">🔥 Bug Hunt (12:00)</button>
+    <button onclick="setMode(180, false, 'BUỔI 14 · PHÒNG MỔ IM LẶNG', '03 PHÚT BÀN MỔ — CHỦ DỰ ÁN TUYỆT ĐỐI KHÔNG GIẢI THÍCH!', 'Người test tự bấm CUF; chủ dự án chỉ được quan sát điểm mắc kẹt.', this)">🩺 Bàn Mổ 3 Phút (03:00)</button>
+    <button onclick="setMode(2700, false, 'BUỔI 10–12 · CREATIVE STUDIO', '45 PHÚT SÁNG TẠO TẬP TRUNG', 'Core chạy mượt + ít nhất 01 khoảnh khắc Delight + Evidence rõ ràng.', this)">✨ Studio Sprint (45:00)</button>
+  </div>
+
+  <div class="scoreboard">
+    <div class="match-label">THỜI GIAN BỨT PHÁ CUỐI BUỔI</div>
+    <div class="timer" id="display">05:00</div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" onclick="startTimer()">▶ Bắt đầu đếm ngược</button>
+    <button onclick="pauseTimer()">⏸ Tạm dừng</button>
+    <button class="danger" onclick="resetTimer()">↺ Đặt lại</button>
+    <button onclick="chime()">🔔 Chuông báo hiệu</button>
+  </div>
+
+  <script>
+    let baseSec = 300, left = 300, iv = null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let ctx = null;
+    function getCtx() { if (!ctx && AudioCtx) ctx = new AudioCtx(); if (ctx && ctx.state === 'suspended') ctx.resume(); return ctx; }
+    function beep(freq, dur, vol = 0.08) {
+      const c = getCtx(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.frequency.value = freq; g.gain.value = vol;
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + dur);
+    }
+    function chime() {
+      beep(660, 0.14, 0.08);
+      setTimeout(() => beep(880, 0.28, 0.09), 150);
+    }
+    function render() {
+      const m = String(Math.floor(left / 60)).padStart(2, '0');
+      const s = String(left % 60).padStart(2, '0');
+      const el = document.getElementById('display');
+      el.textContent = `${m}:${s}`;
+      el.classList.toggle('urgent', left <= 10 && left > 0);
+    }
+    function setMode(sec, isSprint, badge, title, desc, btn) {
+      pauseTimer();
+      baseSec = sec; left = sec;
+      document.body.classList.toggle('sprint-mode', isSprint);
+      document.getElementById('modeBadge').textContent = badge;
+      document.getElementById('modeTitle').textContent = title;
+      document.getElementById('modeDesc').textContent = desc;
+      document.querySelectorAll('.presets button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+    function startTimer() {
+      if (iv) return;
+      chime();
+      iv = setInterval(() => {
+        if (left > 0) {
+          left--;
+          if (left <= 5 && left > 0) beep(880, 0.08, 0.08);
+          render();
+        } else {
+          pauseTimer();
+          chime();
+          setTimeout(chime, 450);
+        }
+      }, 1000);
+    }
+    function pauseTimer() { clearInterval(iv); iv = null; }
+    function resetTimer() { pauseTimer(); left = baseSec; render(); }
+    render();
+  </script>
+</body>
+</html>
