@@ -20,6 +20,7 @@ Bộ **7 ứng dụng Web Demo tương tác** phục vụ giảng dạy học ph
 | 05 | Buổi 14 | `Demo_B14_UX_Surgery_Room.html` | Ca mổ im lặng 3 phút, bộ đếm phạm quy & Triage 4 lựa chọn |
 | 06 | Buổi 15 | `Demo_B15_Creative_Expo_Stage.html` | Xoay vòng Expo 2 lượt, Lễ trao 10 giải thưởng & Checklist Gate 5 |
 | 07 | Công cụ chung | `Demo_B13_B14_Countdown_Arena.html` | Đồng hồ đếm ngược 05:00 / 12:00 / 03:00 / 45:00 kèm chuông Web Audio |
+| GV | Giữa kỳ (B08–09) | `van-dap-giua-ky.html` | Công cụ Điều phối Vấn đáp & Điểm cộng Hỏi chéo (dữ liệu mã hóa AES-256-GCM, chỉ mở bằng mã Giảng viên) |
 
 ---
 
