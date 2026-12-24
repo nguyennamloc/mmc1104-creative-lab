@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Demo Buổi 11 — CUF Before / After: Giao diện WOW đi đôi với Thực thi</title>
+  <title>Demo Buổi 11 — RoomieMatch Before / After: 5 Khoảnh khắc CUF &amp; WOW</title>
   <style>
     :root {
       --bg: #070b14;
@@ -41,7 +41,7 @@
       align-items: center;
       gap: 12px;
     }
-    .topbar h1 { margin: 0; font-size: 17px; color: var(--amber); letter-spacing: -.01em; }
+    .topbar h1 { margin: 0; font-size: 17px; color: var(--amber); }
     .task-pill {
       margin-top: 5px;
       display: inline-block;
@@ -117,14 +117,10 @@
     .pane.after .pane-head { background: linear-gradient(90deg, #0f172a, #1e293b); color: #34d399; border-bottom: 1px solid rgba(255,255,255,0.1); }
     .pane-body { padding: 18px; }
 
-    /* Spotlight highlight */
-    .spot { transition: box-shadow .2s, transform .2s; border-radius: 12px; }
-    .spot-on {
-      outline: 3px solid #38bdf8;
-      box-shadow: 0 0 0 6px rgba(56,189,248,0.28);
-    }
+    .spot { transition: box-shadow .2s; border-radius: 12px; }
+    .spot-on { outline: 3px solid #38bdf8; box-shadow: 0 0 0 6px rgba(56,189,248,0.28); }
 
-    /* BEFORE: Flat, unstyled V0 look */
+    /* BEFORE */
     .b-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
     .b-nav button {
       padding: 6px 10px; font-size: 12px; border: 1px solid #94a3b8;
@@ -133,8 +129,8 @@
     .b-box { border: 1px solid #cbd5e1; background: #fff; padding: 12px; border-radius: 6px; }
     .b-row { margin-bottom: 8px; }
     .b-row label { display: block; font-size: 12px; color: #475569; margin-bottom: 2px; }
-    .b-row input, .b-row select {
-      width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px;
+    .b-row input, .b-row select, .b-row textarea {
+      width: 100%; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 13px; font-family: inherit;
     }
     .b-submit {
       padding: 7px 14px; background: #64748b; color: #fff; border: none; border-radius: 4px; font-size: 13px; cursor: pointer;
@@ -142,126 +138,92 @@
     .b-msg { margin-top: 10px; padding: 8px; background: #e2e8f0; font-size: 13px; border-radius: 4px; }
     .b-msg.err { background: #fee2e2; color: #991b1b; }
 
-    /* AFTER: High-craft Interactive WOW + Functional */
+    /* AFTER */
     .a-hero {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 55%, #064e3b 100%);
+      position: relative; overflow: hidden;
+      background: linear-gradient(135deg, #312e81 0%, #0f172a 55%, #064e3b 100%);
       border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-    }
-    .a-hero::after {
-      content: "";
-      position: absolute;
-      width: 160px; height: 160px;
-      right: -40px; top: -40px;
-      background: radial-gradient(circle, rgba(251,191,36,0.28), transparent 70%);
-      pointer-events: none;
+      border-radius: 16px; padding: 16px; margin-bottom: 14px;
     }
     .a-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 11px; font-weight: 800; letter-spacing: .05em;
+      display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .05em;
       background: rgba(52,211,153,0.16); color: #6ee7b7;
       border: 1px solid rgba(52,211,153,0.35);
       padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
     }
-    .a-hero h2 { margin: 0 0 6px; font-size: 20px; color: #fff; }
+    .a-hero h2 { margin: 0 0 6px; font-size: 19px; color: #fff; }
     .a-meta { font-size: 12.5px; color: #cbd5e1; margin-bottom: 12px; }
     .a-cta {
       width: 100%; padding: 11px 16px; border: none; border-radius: 10px;
       background: linear-gradient(90deg, #fbbf24, #f59e0b);
       color: #0f172a; font-weight: 800; font-size: 14px; cursor: pointer;
       box-shadow: 0 8px 20px rgba(245,158,11,0.3);
-      transition: transform .15s, box-shadow .15s;
     }
-    .a-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 24px rgba(245,158,11,0.4); }
 
     .a-card {
       background: rgba(255,255,255,0.04);
       border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 16px; padding: 16px;
     }
-    .a-row { margin-bottom: 11px; }
+    .match-chip {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px;
+    }
+    .match-score {
+      background: #059669; color: #ecfdf5; font-weight: 800; font-size: 12px;
+      padding: 4px 9px; border-radius: 999px;
+    }
+    .a-row { margin-bottom: 10px; }
     .a-row label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
-    .a-row input {
+    .a-row input, .a-row textarea {
       width: 100%; padding: 9px 12px; border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(15,23,42,0.8); color: #fff; font-size: 13.5px;
-      transition: border-color .15s, box-shadow .15s;
+      background: rgba(15,23,42,0.8); color: #fff; font-size: 13.5px; font-family: inherit;
     }
-    .a-row input:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px rgba(56,189,248,0.2); }
-    .role-pills { display: flex; gap: 8px; }
-    .role-pill {
+    .a-row input:focus, .a-row textarea:focus { outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px rgba(56,189,248,0.2); }
+    .habit-pills { display: flex; gap: 8px; }
+    .habit-pill {
       flex: 1; padding: 8px 10px; border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.18);
       background: rgba(15,23,42,0.65); color: #cbd5e1;
-      font-size: 12.5px; font-weight: 700; cursor: pointer; text-align: center;
-      transition: all .15s;
+      font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
     }
-    .role-pill.on {
-      background: rgba(56,189,248,0.2); border-color: var(--sky); color: #fff;
-    }
+    .habit-pill.on { background: rgba(56,189,248,0.2); border-color: var(--sky); color: #fff; }
 
     .a-submit {
       width: 100%; padding: 12px 16px; border: none; border-radius: 11px;
       background: linear-gradient(90deg, #0284c7, #2563eb);
       color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
-      transition: transform .15s, opacity .15s;
     }
-    .a-submit:hover:not(:disabled) { transform: translateY(-1px); }
     .a-submit:disabled { opacity: 0.7; cursor: not-allowed; }
-    .prog-wrap {
-      height: 4px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-top: 8px;
-    }
-    .prog-bar {
-      height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #34d399);
-      animation: loadbar 1.25s ease-out forwards;
-    }
+    .prog-wrap { height: 4px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .prog-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #34d399); animation: loadbar 1.2s ease-out forwards; }
     @keyframes loadbar { from { width: 8%; } to { width: 96%; } }
 
-    /* Ticket Confirmation (After) */
     .ticket {
       background: linear-gradient(145deg, rgba(16,185,129,0.16), rgba(15,23,42,0.9));
       border: 1.5px solid rgba(52,211,153,0.55);
-      border-radius: 16px;
-      padding: 16px;
-      animation: popIn .28s cubic-bezier(0.22,1,0.36,1);
+      border-radius: 16px; padding: 16px;
     }
-    @keyframes popIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
     .ticket-code {
-      display: inline-flex; align-items: center; gap: 8px;
-      margin: 8px 0; padding: 6px 12px; border-radius: 8px;
-      background: #065f46; color: #ecfdf5; font-family: ui-monospace, monospace; font-weight: 800; font-size: 13.5px;
+      display: inline-block; margin: 8px 0; padding: 5px 11px; border-radius: 8px;
+      background: #065f46; color: #ecfdf5; font-family: ui-monospace, monospace; font-weight: 800; font-size: 13px;
     }
     .a-err {
       margin-top: 12px; border: 1.5px solid rgba(251,113,133,0.6);
       background: rgba(159,18,57,0.22); color: #fecdd3;
       border-radius: 12px; padding: 12px; font-size: 13px;
-      animation: popIn .2s ease-out;
     }
     .a-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .a-sec-btn {
       padding: 8px 12px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.25);
       background: rgba(255,255,255,0.08); color: #f8fafc; font-weight: 700; font-size: 12.5px; cursor: pointer;
     }
-    .a-sec-btn:hover { background: rgba(255,255,255,0.16); }
-    .a-sched {
-      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 16px; padding: 16px; animation: popIn .22s ease-out;
-    }
-    .a-sched ul { margin: 10px 0 0; padding-left: 18px; font-size: 13px; color: #cbd5e1; }
 
-    /* Bottom AI Decision Card */
     .ai-card {
-      margin-top: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      margin-top: 16px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
     }
     .ai-card h3 { margin: 0 0 8px; font-size: 15px; color: var(--amber); }
     .ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
@@ -279,8 +241,8 @@
 <div class="wrap">
   <header class="topbar">
     <div>
-      <h1>Buổi 11 · CUF Before / After: Giao diện WOW đi đôi với Thực thi</h1>
-      <div class="task-pill">Nhiệm vụ duy nhất: <b>Đăng ký tham dự triển lãm Creative Expo bằng dữ liệu mẫu</b></div>
+      <h1>Buổi 11 · Ví dụ thực tế: RoomieMatch (roomie-match-1.ai.studio)</h1>
+      <div class="task-pill">Nhiệm vụ CUF: <b>Lọc bạn ở ghép hợp gu &amp; gửi lời mời kết nối bằng dữ liệu mẫu</b></div>
     </div>
     <div class="controls">
       <div class="grp">
@@ -311,25 +273,25 @@
 
   <main class="stage" id="stage">
     <article class="pane before" id="paneBefore">
-      <div class="pane-head"><span>BEFORE · Giao diện mặc định, thiếu dẫn hướng</span><span>Dữ liệu mẫu</span></div>
+      <div class="pane-head"><span>BEFORE · Giao diện mặc định, thiếu dẫn hướng</span><span>RoomieMatch V0</span></div>
       <div class="pane-body" id="beforeBody"></div>
     </article>
 
     <article class="pane after" id="paneAfter">
-      <div class="pane-head"><span>AFTER · Giao diện WOW + Thực thi trọn vẹn</span><span>Dữ liệu mẫu</span></div>
+      <div class="pane-head"><span>AFTER · Giao diện WOW + Thực thi trọn vẹn</span><span>RoomieMatch Nâng cấp</span></div>
       <div class="pane-body" id="afterBody"></div>
     </article>
   </main>
 
   <section class="ai-card">
     <h3>Thẻ quyết định AI · Mẫu minh chứng giải “Làm Chủ AI Sáng Tạo Nhất”</h3>
-    <div style="font-size:12.5px;color:#cbd5e1">WOW không phải trang trí: cùng 1 luồng đăng ký, sinh viên từ chối hiệu ứng phô trương để chọn tương tác giúp người dùng <b>tìm đúng chỗ bắt đầu, nhận phản hồi tức thì và biết rõ kết quả</b>.</div>
+    <div style="font-size:12.5px;color:#cbd5e1">Áp dụng trực tiếp từ <b>RoomieMatch</b>: không thêm hiệu ứng rối mắt, chỉ nâng cấp những điểm giúp người tìm phòng <b>bắt đầu nhanh, biết đang gửi lời mời và yên tâm khi có lỗi</b>.</div>
     <div class="ai-grid">
       <div class="ai-box" style="border-color:rgba(244,63,94,0.45)">
-        <b style="color:#fda4af">✕ AI đề xuất (Từ chối):</b> Bắn pháo giấy toàn màn hình 5 giây + âm thanh chúc mừng, che mất nút xem lịch trình.
+        <b style="color:#fda4af">✕ AI đề xuất (Từ chối):</b> Hiện popup tim bay toàn màn hình 4 giây + bắt tạo tài khoản mới cho xem danh sách đã mời.
       </div>
       <div class="ai-box" style="border-color:rgba(52,211,153,0.45)">
-        <b style="color:#6ee7b7">✓ Sinh viên chọn &amp; kiểm thử:</b> Thẻ xác nhận kèm mã mẫu <b>EXPO-2026-042</b> + nút <b>Xem lịch triển lãm</b> + đường quay lại tức thì.
+        <b style="color:#6ee7b7">✓ Sinh viên chọn &amp; kiểm thử:</b> Thẻ xác nhận kèm mã phiên <b>RM-2026-089</b>, nút <b>Xem danh sách đã mời</b> và đường quay lại tức thì.
       </div>
     </div>
   </section>
@@ -337,10 +299,10 @@
 
 <script>
 const SAMPLE = {
-  name: "Nguyễn Minh Anh",
-  mssv: "245170001",
-  email: "anhnm24@uef.edu.vn",
-  role: "Khách tham dự"
+  area: "Bình Thạnh (gần UEF)",
+  budget: "2,5 – 3,5 triệu/tháng",
+  habit: "Ngủ sớm · Gọn gàng",
+  note: "Mình học năm 2 UEF, tìm bạn ở ghép sạch sẽ, chia tiền điện nước rõ ràng."
 };
 
 const st = {
@@ -349,16 +311,16 @@ const st = {
   simError: false,
   mark: 0,
   before: { status: "idle", form: { ...SAMPLE }, view: "form" },
-  after: { status: "idle", form: { ...SAMPLE }, view: "form", code: "EXPO-2026-042" }
+  after: { status: "idle", form: { ...SAMPLE }, view: "form", code: "RM-2026-089" }
 };
 
 const NOTES = {
   0: "Mời lớp chạy thử nhiệm vụ trên cả 2 bản trước khi bật từng khoảnh khắc.",
-  1: "1. Tìm được chỗ bắt đầu: Before chìm giữa 4 nút xám; After nổi bật Ngày, Địa điểm và CTA vàng ngay màn hình đầu.",
-  2: "2. Nhận được phản hồi: Before im lặng khi chờ; After hiện thanh tiến trình + nút 'Đang xử lý…' và khóa bấm lặp.",
-  3: "3. Biết rõ kết quả: Before chỉ ghi 'Đã gửi'; After hiện thẻ xác nhận mô phỏng, mã EXPO-2026-042 và nút Xem lịch.",
-  4: "4. Phục hồi khi lỗi: Before báo 'Có lỗi xảy ra' và mất dữ liệu; After giữ nguyên toàn bộ dữ liệu đã nhập + nút Thử lại ngay.",
-  5: "5. Quay lại dễ dàng: Từ lịch triển lãm, After có nút '← Quay lại phiếu xác nhận' giữ nguyên trạng thái đã đăng ký."
+  1: "1. Tìm được chỗ bắt đầu: Before chìm giữa 4 nút xám; After nổi bật tiêu chí Bình Thạnh + CTA vàng ngay màn hình đầu.",
+  2: "2. Nhận được phản hồi: Before im lặng khi gửi lời mời; After hiện thanh tiến trình + 'Đang gửi lời mời…' và khóa bấm lặp.",
+  3: "3. Biết rõ kết quả: Before chỉ ghi 'Đã gửi'; After hiện xác nhận tới Minh Tú (94% Hợp gu), mã RM-2026-089 và nút Xem danh sách.",
+  4: "4. Phục hồi khi lỗi: Before báo 'Có lỗi xảy ra' và xóa mất ghi chú làm quen; After giữ nguyên toàn bộ ghi chú + nút Thử lại ngay.",
+  5: "5. Quay lại dễ dàng: Từ Danh sách đã mời, After có nút '← Quay lại thẻ xác nhận' giữ nguyên trạng thái đã mời."
 };
 
 function esc(s) {
@@ -398,7 +360,7 @@ function toggleMark(m) {
 
 function resetAll() {
   st.before = { status: "idle", form: { ...SAMPLE }, view: "form" };
-  st.after = { status: "idle", form: { ...SAMPLE }, view: "form", code: "EXPO-2026-042" };
+  st.after = { status: "idle", form: { ...SAMPLE }, view: "form", code: "RM-2026-089" };
   render();
 }
 
@@ -408,7 +370,7 @@ function submitBefore() {
   setTimeout(() => {
     if (st.simError) {
       st.before.status = "error";
-      st.before.form = { name: "", mssv: "", email: "", role: "Khách tham dự" };
+      st.before.form.note = "";
     } else {
       st.before.status = "done";
     }
@@ -435,14 +397,11 @@ function renderBefore() {
   const b = st.before;
   const sp = (n) => st.mark === n ? "spot spot-on" : "spot";
 
-  if (b.view === "schedule") {
+  if (b.view === "list") {
     document.getElementById("beforeBody").innerHTML = `
-      <h3 style="margin:0 0 6px;font-size:17px">Lịch triển lãm</h3>
-      <p style="margin:0 0 10px;font-size:12.5px;color:#64748b">24/12/2026 · Hội trường UEF</p>
+      <h3 style="margin:0 0 6px;font-size:17px">Danh sách đã mời</h3>
       <ul style="font-size:13px;padding-left:18px;margin:0 0 12px">
-        <li>08:00 — Check-in</li>
-        <li>09:30 — Trình diễn dự án</li>
-        <li>11:00 — Trao giải</li>
+        <li>Minh Tú — Bình Thạnh</li>
       </ul>
       <div class="${sp(5)}" style="display:inline-block;padding:3px">
         <button class="b-submit" onclick="st.before.view='form';render()">Về trang chủ</button>
@@ -452,26 +411,26 @@ function renderBefore() {
   }
 
   document.getElementById("beforeBody").innerHTML = `
-    <h3 style="margin:0 0 4px;font-size:18px">Creative Expo 2026</h3>
-    <p style="margin:0 0 10px;font-size:12.5px;color:#64748b">Sự kiện tổng kết học phần MMC1104.</p>
+    <h3 style="margin:0 0 4px;font-size:18px">RoomieMatch</h3>
+    <p style="margin:0 0 10px;font-size:12.5px;color:#64748b">Tìm bạn ở ghép cho sinh viên.</p>
     <div class="b-nav ${sp(1)}">
-      <button onclick="alert('Giới thiệu')">Giới thiệu</button>
-      <button onclick="document.getElementById('bName').focus()">Đăng ký</button>
-      <button onclick="st.before.view='schedule';render()">Lịch trình</button>
+      <button onclick="alert('Trang chủ')">Trang chủ</button>
+      <button onclick="document.getElementById('bArea').focus()">Tìm bạn</button>
+      <button onclick="st.before.view='list';render()">Đã mời</button>
       <button onclick="alert('Hỏi đáp')">Hỏi đáp</button>
     </div>
     <div class="b-box">
-      <div class="b-row"><label>Họ và tên</label><input id="bName" value="${esc(b.form.name)}" oninput="st.before.form.name=this.value" /></div>
-      <div class="b-row"><label>MSSV</label><input value="${esc(b.form.mssv)}" oninput="st.before.form.mssv=this.value" /></div>
-      <div class="b-row"><label>Email UEF</label><input value="${esc(b.form.email)}" oninput="st.before.form.email=this.value" /></div>
-      <div class="b-row"><label>Vai trò</label>
-        <select onchange="st.before.form.role=this.value">
-          <option ${b.form.role==="Khách tham dự"?"selected":""}>Khách tham dự</option>
-          <option ${b.form.role==="Thí sinh"?"selected":""}>Thí sinh</option>
+      <div class="b-row"><label>Khu vực</label><input id="bArea" value="${esc(b.form.area)}" oninput="st.before.form.area=this.value" /></div>
+      <div class="b-row"><label>Ngân sách</label><input value="${esc(b.form.budget)}" oninput="st.before.form.budget=this.value" /></div>
+      <div class="b-row"><label>Thói quen</label>
+        <select onchange="st.before.form.habit=this.value">
+          <option ${b.form.habit==="Ngủ sớm · Gọn gàng"?"selected":""}>Ngủ sớm · Gọn gàng</option>
+          <option ${b.form.habit==="Cú đêm · Thoải mái"?"selected":""}>Cú đêm · Thoải mái</option>
         </select>
       </div>
+      <div class="b-row"><label>Ghi chú làm quen</label><textarea rows="2" oninput="st.before.form.note=this.value">${esc(b.form.note)}</textarea></div>
       <div class="${sp(2)}" style="display:inline-block;padding:2px">
-        <button class="b-submit" onclick="submitBefore()">Gửi</button>
+        <button class="b-submit" onclick="submitBefore()">Gửi lời mời</button>
       </div>
       ${b.status === "done" ? `<div class="b-msg ${sp(3)}">Đã gửi</div>` : ""}
       ${b.status === "error" ? `<div class="b-msg err ${sp(4)}">Có lỗi xảy ra.</div>` : ""}
@@ -483,18 +442,20 @@ function renderAfter() {
   const a = st.after;
   const sp = (n) => st.mark === n ? "spot spot-on" : "spot";
 
-  if (a.view === "schedule") {
+  if (a.view === "list") {
     document.getElementById("afterBody").innerHTML = `
-      <div class="a-sched">
-        <div style="font-weight:800;font-size:16px;color:#fff">Lịch triển lãm Creative Expo</div>
-        <div style="font-size:12.5px;color:#94a3b8;margin-top:3px">24/12/2026 · Hội trường UEF · Mã của bạn: <b style="color:#6ee7b7">${a.code}</b></div>
-        <ul>
-          <li><b>08:00</b> — Check-in &amp; quét QR gian hàng</li>
-          <li><b>09:30</b> — Trình diễn &amp; bình chọn 39 dự án</li>
-          <li><b>11:00</b> — Trao giải Làm Chủ AI Sáng Tạo Nhất</li>
-        </ul>
+      <div class="a-card">
+        <div style="font-weight:800;font-size:16px;color:#fff">Danh sách lời mời đã gửi</div>
+        <div style="font-size:12.5px;color:#94a3b8;margin-top:3px">Phiên mô phỏng · Mã: <b style="color:#6ee7b7">${a.code}</b></div>
+        <div class="match-chip" style="margin-top:10px">
+          <div>
+            <div style="font-weight:800;font-size:13.5px">Minh Tú · Năm 2 UEF</div>
+            <div style="font-size:12px;color:#cbd5e1">${esc(a.form.area)} · ${esc(a.form.budget)}</div>
+          </div>
+          <span class="match-score">94% Hợp gu</span>
+        </div>
         <div class="a-actions ${sp(5)}" style="padding:4px">
-          <button class="a-sec-btn" onclick="st.after.view='confirm';render()">← Quay lại phiếu xác nhận</button>
+          <button class="a-sec-btn" onclick="st.after.view='confirm';render()">← Quay lại thẻ xác nhận</button>
         </div>
       </div>
     `;
@@ -504,13 +465,13 @@ function renderAfter() {
   if (a.status === "done" && a.view === "confirm") {
     document.getElementById("afterBody").innerHTML = `
       <div class="ticket ${sp(3)}">
-        <div style="font-weight:800;font-size:15.5px;color:#6ee7b7">✓ Đã ghi nhận trong bản mô phỏng</div>
-        <div style="font-size:13.5px;color:#e2e8f0;margin-top:4px">${esc(a.form.name)} (${esc(a.form.mssv)}) · ${esc(a.form.role)}</div>
-        <div class="ticket-code">Mã mẫu: ${a.code}</div>
-        <div style="font-size:12px;color:#94a3b8">Phiếu xác nhận được giữ nguyên trong suốt phiên demo.</div>
+        <div style="font-weight:800;font-size:15.5px;color:#6ee7b7">✓ Đã gửi lời mời kết nối (mô phỏng)</div>
+        <div style="font-size:13.5px;color:#e2e8f0;margin-top:4px">Người nhận: <b>Minh Tú (94% Hợp gu)</b> · ${esc(a.form.area)}</div>
+        <div class="ticket-code">Mã phiên: ${a.code}</div>
+        <div style="font-size:12px;color:#94a3b8">Ghi chú của bạn: “${esc(a.form.note)}”</div>
         <div class="a-actions">
-          <button class="a-sec-btn" style="background:#0284c7;border-color:#0284c7" onclick="st.after.view='schedule';render()">Xem lịch triển lãm</button>
-          <button class="a-sec-btn" onclick="st.after.status='idle';st.after.view='form';render()">Sửa thông tin</button>
+          <button class="a-sec-btn" style="background:#0284c7;border-color:#0284c7" onclick="st.after.view='list';render()">Xem danh sách đã mời</button>
+          <button class="a-sec-btn" onclick="st.after.status='idle';st.after.view='form';render()">Chỉnh sửa lời mời</button>
         </div>
       </div>
     `;
@@ -519,31 +480,38 @@ function renderAfter() {
 
   document.getElementById("afterBody").innerHTML = `
     <div class="a-hero ${sp(1)}">
-      <span class="a-badge">MMC1104 · CREATIVE EXPO 2026</span>
-      <h2>Triển lãm Thiết kế Giao diện</h2>
-      <div class="a-meta">📅 24/12/2026 (08:00–11:30) · 📍 Hội trường UEF</div>
-      <button class="a-cta" onclick="document.getElementById('aName').focus()">Đăng ký tham dự ngay →</button>
+      <span class="a-badge">ROOMIEMATCH · GỢI Ý HỢP GU</span>
+      <h2>Tìm bạn ở ghép hợp gu tại TP.HCM</h2>
+      <div class="a-meta">📍 ${esc(a.form.area)} · 💰 ${esc(a.form.budget)}</div>
+      <button class="a-cta" onclick="document.getElementById('aNote').focus()">Kết nối người hợp gu ngay →</button>
     </div>
     <div class="a-card">
-      <div class="a-row"><label><span>Họ và tên</span><span style="color:#34d399">✓ Hợp lệ</span></label><input id="aName" value="${esc(a.form.name)}" oninput="st.after.form.name=this.value" /></div>
-      <div class="a-row"><label><span>MSSV</span></label><input value="${esc(a.form.mssv)}" oninput="st.after.form.mssv=this.value" /></div>
-      <div class="a-row"><label><span>Email UEF</span></label><input value="${esc(a.form.email)}" oninput="st.after.form.email=this.value" /></div>
+      <div class="match-chip">
+        <div>
+          <div style="font-weight:800;font-size:13.5px">Minh Tú · Năm 2 UEF</div>
+          <div style="font-size:12px;color:#cbd5e1">${esc(a.form.habit)}</div>
+        </div>
+        <span class="match-score">94% Hợp gu</span>
+      </div>
+      <div class="a-row"><label><span>Khu vực ưu tiên</span><span style="color:#34d399">✓ Khớp</span></label><input value="${esc(a.form.area)}" oninput="st.after.form.area=this.value" /></div>
+      <div class="a-row"><label><span>Ngân sách/tháng</span></label><input value="${esc(a.form.budget)}" oninput="st.after.form.budget=this.value" /></div>
       <div class="a-row">
-        <label><span>Vai trò tham dự</span></label>
-        <div class="role-pills">
-          <button type="button" class="role-pill ${a.form.role==='Khách tham dự'?'on':''}" onclick="st.after.form.role='Khách tham dự';render()">Khách tham dự</button>
-          <button type="button" class="role-pill ${a.form.role==='Thí sinh'?'on':''}" onclick="st.after.form.role='Thí sinh';render()">Thí sinh</button>
+        <label><span>Thói quen sinh hoạt</span></label>
+        <div class="habit-pills">
+          <button type="button" class="habit-pill ${a.form.habit==='Ngủ sớm · Gọn gàng'?'on':''}" onclick="st.after.form.habit='Ngủ sớm · Gọn gàng';render()">Ngủ sớm · Gọn gàng</button>
+          <button type="button" class="habit-pill ${a.form.habit==='Cú đêm · Thoải mái'?'on':''}" onclick="st.after.form.habit='Cú đêm · Thoải mái';render()">Cú đêm · Thoải mái</button>
         </div>
       </div>
+      <div class="a-row"><label><span>Ghi chú làm quen</span></label><textarea id="aNote" rows="2" oninput="st.after.form.note=this.value">${esc(a.form.note)}</textarea></div>
       <div class="${sp(2)}" style="padding:3px">
         <button class="a-submit" ${a.status==="loading"?"disabled":""} onclick="submitAfter()">
-          ${a.status === "loading" ? "⏳ Đang xử lý…" : "Xác nhận đăng ký"}
+          ${a.status === "loading" ? "⏳ Đang gửi lời mời…" : "Gửi lời mời kết nối"}
         </button>
         ${a.status === "loading" ? `<div class="prog-wrap"><div class="prog-bar"></div></div>` : ""}
       </div>
       ${a.status === "error" ? `
         <div class="a-err ${sp(4)}">
-          <b>Không kết nối được máy chủ mô phỏng.</b> Toàn bộ thông tin bạn vừa nhập vẫn được giữ nguyên.
+          <b>Không kết nối được máy chủ mô phỏng.</b> Toàn bộ ghi chú làm quen bạn vừa nhập vẫn được giữ nguyên.
           <div class="a-actions">
             <button class="a-sec-btn" style="background:#e11d48;border-color:#e11d48" onclick="submitAfter()">Thử lại ngay</button>
           </div>
