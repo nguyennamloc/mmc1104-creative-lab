@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Demo Buổi 12 — Hai Màn Hình Trực Tiếp (Khách hàng ↔ Vận hành)</title>
+  <title>Demo Buổi 12 — Hai Màn Hình Trực Tiếp (20 Khách &amp; Email Admin)</title>
   <style>
     :root {
       --bg: #070b14;
@@ -33,7 +33,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 10px 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -54,11 +54,11 @@
     .btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
     .btn.active { background: var(--amber); color: #0f172a; }
     .btn.ghost { background: rgba(255,255,255,0.08); color: #f8fafc; border-color: var(--border); }
-    .btn.burst { background: rgba(56,189,248,0.18); color: #7dd3fc; border-color: rgba(56,189,248,0.45); }
+    .btn.mail-btn { background: rgba(52,211,153,0.18); color: #6ee7b7; border-color: rgba(52,211,153,0.45); }
 
     .stage {
       display: grid;
-      grid-template-columns: 1fr 1.12fr;
+      grid-template-columns: 1fr 1.15fr;
       gap: 16px;
       align-items: start;
     }
@@ -71,7 +71,6 @@
       border-radius: 18px;
       overflow: hidden;
       box-shadow: 0 24px 50px rgba(0,0,0,0.45);
-      transition: all .2s ease;
     }
     .stage.mobile-mode .pane { max-width: 390px; }
     .pane.customer { border-color: rgba(56,189,248,0.35); }
@@ -93,7 +92,6 @@
     .live-dot {
       display: inline-block; width: 8px; height: 8px; border-radius: 50%;
       background: var(--emerald); margin-right: 6px;
-      box-shadow: 0 0 0 0 rgba(52,211,153,0.7);
       animation: pulse 1.8s infinite;
     }
     @keyframes pulse {
@@ -101,80 +99,59 @@
       70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); }
       100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); }
     }
-    .pane-body { padding: 16px; }
+    .pane-body { padding: 14px 16px; }
+
+    .situation {
+      margin-bottom: 10px; padding: 8px 11px; border-radius: 10px; font-size: 12.5px;
+      background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.35); color: #fde68a;
+    }
 
     .toast {
-      margin-bottom: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      background: rgba(52,211,153,0.16);
-      border: 1px solid rgba(52,211,153,0.45);
-      color: #a7f3d0;
-      animation: popIn .22s ease-out;
+      margin-bottom: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      background: rgba(52,211,153,0.16); border: 1px solid rgba(52,211,153,0.45); color: #a7f3d0;
     }
-    .toast.err {
-      background: rgba(251,113,133,0.16);
-      border-color: rgba(251,113,133,0.45);
-      color: #fecdd3;
-    }
-    @keyframes popIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+    .toast.err { background: rgba(251,113,133,0.16); border-color: rgba(251,113,133,0.45); color: #fecdd3; }
 
     .card {
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px; margin-bottom: 12px;
     }
-    .row { margin-bottom: 10px; }
+    .row { margin-bottom: 9px; }
     .row label { display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 4px; }
     .row input, .row select {
-      width: 100%; padding: 9px 11px; border-radius: 9px;
+      width: 100%; padding: 8px 10px; border-radius: 9px;
       border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(15,23,42,0.85); color: #fff; font-size: 13.5px;
+      background: rgba(15,23,42,0.85); color: #fff; font-size: 13px;
     }
-    .row input:focus, .row select:focus { outline: none; border-color: var(--sky); }
     .slots { display: flex; flex-wrap: wrap; gap: 6px; }
     .slot {
-      padding: 7px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18);
-      background: rgba(15,23,42,0.7); color: #cbd5e1; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(15,23,42,0.7); color: #cbd5e1; font-size: 12px; font-weight: 700; cursor: pointer;
     }
     .slot.on { background: rgba(56,189,248,0.24); border-color: var(--sky); color: #fff; }
     .cta {
-      width: 100%; padding: 11px 14px; border: none; border-radius: 10px;
+      width: 100%; padding: 10px 14px; border: none; border-radius: 10px;
       background: linear-gradient(90deg, #0284c7, #2563eb);
-      color: #fff; font-weight: 800; font-size: 14px; cursor: pointer;
-      transition: transform .12s;
+      color: #fff; font-weight: 800; font-size: 13.5px; cursor: pointer;
     }
-    .cta:active { transform: scale(0.98); }
 
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 11.5px; font-weight: 800;
-    }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .st-pending { background: rgba(251,191,36,0.18); color: #fde68a; border: 1px solid rgba(251,191,36,0.45); }
     .st-confirmed { background: rgba(52,211,153,0.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.45); }
     .st-cancelled { background: rgba(251,113,133,0.18); color: #fecdd3; border: 1px solid rgba(251,113,133,0.45); }
 
     .bk-item {
-      background: rgba(15,23,42,0.75);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      margin-bottom: 8px;
-      transition: border-color .25s, box-shadow .25s;
+      background: rgba(15,23,42,0.75); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; margin-bottom: 7px;
     }
-    .bk-item.flash { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(52,211,153,0.28); }
-    .bk-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .bk-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
-    .ops-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+    .bk-item.flash { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(52,211,153,0.25); }
+    .bk-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+    .bk-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .ops-actions { display: flex; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
     .act-btn {
-      padding: 6px 11px; border-radius: 8px; border: 1px solid transparent;
-      font-size: 12px; font-weight: 700; cursor: pointer; transition: transform .1s;
+      padding: 5px 10px; border-radius: 7px; border: 1px solid transparent;
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
-    .act-btn:active { transform: scale(0.96); }
     .act-ok { background: #059669; color: #fff; }
     .act-no { background: rgba(244,63,94,0.2); color: #fda4af; border-color: rgba(244,63,94,0.45); }
     .act-undo { background: rgba(255,255,255,0.08); color: #cbd5e1; border-color: var(--border); }
@@ -182,15 +159,35 @@
     .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
     .kpi {
       background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 10px; text-align: center;
+      border-radius: 10px; padding: 7px 10px; text-align: center;
     }
-    .kpi b { display: block; font-size: 19px; }
+    .kpi b { display: block; font-size: 18px; }
     .kpi span { font-size: 11px; color: var(--muted); }
     .search-box {
-      width: 100%; padding: 8px 11px; border-radius: 9px; margin-bottom: 10px;
+      width: 100%; padding: 8px 11px; border-radius: 9px; margin-bottom: 8px;
       border: 1px solid rgba(255,255,255,0.16); background: rgba(15,23,42,0.85); color: #fff; font-size: 13px;
     }
-    .ops-list { max-height: 440px; overflow-y: auto; padding-right: 4px; }
+    .ops-list { max-height: 290px; overflow-y: auto; padding-right: 4px; }
+
+    /* Admin Email Inbox */
+    .inbox {
+      margin-top: 12px;
+      background: rgba(2,6,23,0.75);
+      border: 1px solid rgba(56,189,248,0.3);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .inbox-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 12px; font-weight: 800; color: #7dd3fc; margin-bottom: 8px;
+    }
+    .mail-list { max-height: 150px; overflow-y: auto; }
+    .mail-item {
+      padding: 7px 9px; border-radius: 8px; background: rgba(255,255,255,0.04);
+      border-left: 3px solid var(--sky); margin-bottom: 6px; font-size: 12px;
+    }
+    .mail-item.ok { border-left-color: var(--emerald); }
+    .mail-item.no { border-left-color: var(--rose); }
 
     @media (max-width: 960px) {
       .stage { grid-template-columns: 1fr; }
@@ -200,7 +197,7 @@
 <body>
 <div class="wrap">
   <header class="topbar">
-    <h1>Buổi 12 · Hai Màn Hình Trực Tiếp: Khách hàng ↔ Vận hành</h1>
+    <h1>Buổi 12 · Hai Màn Hình Trực Tiếp: 20 Khách Hàng ↔ Vận Hành &amp; Email Admin</h1>
     <div class="controls">
       <div class="grp">
         <button class="btn active" id="vBoth" onclick="setView('both')">Song song</button>
@@ -211,8 +208,8 @@
         <button class="btn active" id="dDesk" onclick="setDev('desktop')">Desktop</button>
         <button class="btn" id="dMob" onclick="setDev('mobile')">Mobile 390px</button>
       </div>
-      <button class="btn burst" onclick="seed20()">⚡ Giả lập 20 khách</button>
-      <button class="btn ghost" onclick="resetDemo()">↺ Chạy lại</button>
+      <button class="btn mail-btn" onclick="sendDigestEmail()">📧 Báo cáo về Email Admin</button>
+      <button class="btn ghost" onclick="resetDemo()">↺ Chạy lại (20 khách)</button>
     </div>
   </header>
 
@@ -253,19 +250,28 @@
         <span>Operation Experience</span>
       </div>
       <div class="pane-body">
+        <div class="situation" id="sitBanner"></div>
         <div class="kpi-row">
           <div class="kpi"><b id="kPending" style="color:#fde68a">0</b><span>Chờ xử lý</span></div>
           <div class="kpi"><b id="kConfirmed" style="color:#6ee7b7">0</b><span>Đã xác nhận</span></div>
           <div class="kpi"><b id="kCancelled" style="color:#fecdd3">0</b><span>Đã hủy</span></div>
         </div>
         <input class="search-box" id="opsSearch" placeholder="Tìm nhanh theo tên hoặc mã lịch..." oninput="opsQuery=this.value.toLowerCase();render()" />
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-          <button class="btn active" id="fAll" onclick="setFilter('all')">Tất cả</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <button class="btn active" id="fAll" onclick="setFilter('all')">Tất cả (20+)</button>
           <button class="btn ghost" id="fPend" onclick="setFilter('pending')">Chờ xử lý</button>
           <button class="btn ghost" id="fConf" onclick="setFilter('confirmed')">Đã xác nhận</button>
           <button class="btn ghost" id="fCanc" onclick="setFilter('cancelled')">Đã hủy</button>
         </div>
         <div class="ops-list" id="opsList"></div>
+
+        <div class="inbox">
+          <div class="inbox-head">
+            <span>📬 Hộp thư Admin (admin@tenweb.com) — Tự động báo trạng thái</span>
+            <span id="mailCount">0 thư</span>
+          </div>
+          <div class="mail-list" id="mailList"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -273,41 +279,60 @@
 
 <script>
 const SLOTS = ["09:00", "10:30", "14:00", "16:00", "19:00"];
-const KEY = "mmc1104_b12_dual_ops_v2";
+const KEY = "mmc1104_b12_dual_ops_v3";
 let selectedSlot = "14:00";
 let filterMode = "all";
 let opsQuery = "";
 let lastUpdatedId = null;
 let toastTimer = null;
 
-function defaultData() {
+function seed20Data() {
+  const names = ["Ngọc Hân","Minh Trí","Ái Vy","Thanh Thiên","Yến Nhi","Quốc An","Bảo Ngọc","Diệu My","Thành Danh","Cẩm Tú","Thanh Hiếu","Lin Na","Gia Huy","Anh Thư","Hà Ngân","Thành Sơn","Minh Nhi","Tố Linh","Thế Anh","Bảo Yến"];
+  const svcs = ["Tư vấn & tạo kiểu (60 phút)", "Chụp ảnh chân dung cá nhân", "Đặt bàn họp nhóm (4 người)"];
+  return names.map((n, i) => ({
+    id: "BK-" + (201 + i),
+    time: SLOTS[i % SLOTS.length],
+    name: n,
+    service: svcs[i % svcs.length],
+    status: i < 12 ? "pending" : (i < 17 ? "confirmed" : "cancelled"),
+    note: i < 12 ? "Chờ xử lý" : (i < 17 ? "Đã xác nhận" : "Khách báo bận")
+  }));
+}
+
+function defaultEmails() {
   return [
-    { id: "BK-100", time: "10:30", name: "Trần Gia Bảo", service: "Đặt bàn họp nhóm (4 người)", status: "confirmed", note: "Đã xác nhận" }
+    { type: "ok", time: "08:55", subj: "[Hệ thống] Đã nhận 20 lịch đặt hôm nay (12 đơn mới chờ xử lý)", body: "Gửi admin@tenweb.com · Vui lòng kiểm tra danh sách chờ." }
   ];
 }
 
-let bookings = [];
+let state = { bookings: seed20Data(), emails: defaultEmails() };
 try {
   const saved = localStorage.getItem(KEY);
-  bookings = saved ? JSON.parse(saved) : defaultData();
-} catch (e) {
-  bookings = defaultData();
-}
+  if (saved) state = JSON.parse(saved);
+} catch (e) {}
 
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(bookings)); } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function nowTime() {
+  return new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+}
+
+function pushEmail(type, subj, body) {
+  state.emails.unshift({ type, time: nowTime(), subj, body });
+  if (state.emails.length > 25) state.emails.pop();
 }
 
 function chime(freq) {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
+    const o = ctx.createOscillator(), g = ctx.createGain();
     o.type = "sine"; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.06, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+    g.gain.setValueAtTime(0.05, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
     o.connect(g); g.connect(ctx.destination);
-    o.start(); o.stop(ctx.currentTime + 0.18);
+    o.start(); o.stop(ctx.currentTime + 0.16);
   } catch (e) {}
 }
 
@@ -349,47 +374,48 @@ function setFilter(f) {
 function createBooking() {
   const name = document.getElementById("cName").value.trim() || "Khách vãng lai";
   const service = document.getElementById("cService").value;
-  const id = "BK-" + (101 + bookings.length);
-  bookings.unshift({ id, time: selectedSlot, name, service, status: "pending", note: "Chờ xác nhận" });
+  const id = "BK-" + (201 + state.bookings.length);
+  state.bookings.unshift({ id, time: selectedSlot, name, service, status: "pending", note: "Chờ xác nhận" });
   lastUpdatedId = id;
+  pushEmail("new", `[Đơn mới] ${id} · ${selectedSlot} — ${name}`, `Dịch vụ: ${service} · Trạng thái: Chờ xử lý`);
   save();
   chime(520);
-  showToast(`✓ Đã gửi yêu cầu ${id} (${selectedSlot}) — đang chờ xác nhận`, false);
+  showToast(`✓ Đã gửi ${id} (${selectedSlot}) & báo về Email Admin`, false);
   render();
 }
 
 function updateStatus(id, status) {
-  const item = bookings.find(b => b.id === id);
+  const item = state.bookings.find(b => b.id === id);
   if (!item) return;
   item.status = status;
   item.note = status === "confirmed" ? "Quản lý đã xác nhận" : (status === "cancelled" ? "Quản lý đã hủy" : "Chờ xử lý");
   lastUpdatedId = id;
+  if (status === "confirmed") {
+    pushEmail("ok", `[Đã xác nhận] ${id} · ${item.time} — ${item.name}`, `Đã gửi thông báo xác nhận tới khách hàng.`);
+    showToast(`🔔 ${id} (${item.time}) vừa được xác nhận!`, false);
+  } else if (status === "cancelled") {
+    pushEmail("no", `[Đã hủy] ${id} · ${item.time} — ${item.name}`, `Đơn đã chuyển sang trạng thái Đã hủy.`);
+    showToast(`⚠️ ${id} (${item.time}) đã bị hủy.`, true);
+  } else {
+    pushEmail("new", `[Hoàn tác] ${id} · ${item.time} — ${item.name}`, `Đưa lại về hàng chờ xử lý.`);
+  }
   save();
   chime(status === "confirmed" ? 740 : 320);
-  if (status === "confirmed") showToast(`🔔 ${id} (${item.time}) vừa được xác nhận!`, false);
-  else if (status === "cancelled") showToast(`⚠️ ${id} (${item.time}) đã bị hủy.`, true);
   render();
 }
 
-function seed20() {
-  const names = ["Ngọc Hân","Minh Trí","Ái Vy","Thanh Thiên","Yến Nhi","Quốc An","Bảo Ngọc","Diệu My","Thành Danh","Cẩm Tú","Thanh Hiếu","Lin Na","Gia Huy","Anh Thư","Hà Ngân","Thành Sơn","Minh Nhi","Tố Linh","Thế Anh","Bảo Yến"];
-  const svcs = ["Tư vấn & tạo kiểu (60 phút)", "Chụp ảnh chân dung cá nhân", "Đặt bàn họp nhóm (4 người)"];
-  bookings = names.map((n, i) => ({
-    id: "BK-" + (201 + i),
-    time: SLOTS[i % SLOTS.length],
-    name: n,
-    service: svcs[i % svcs.length],
-    status: i < 12 ? "pending" : (i < 17 ? "confirmed" : "cancelled"),
-    note: i < 12 ? "Chờ xử lý" : (i < 17 ? "Đã xác nhận" : "Khách báo bận")
-  }));
-  lastUpdatedId = null;
+function sendDigestEmail() {
+  const p = state.bookings.filter(b => b.status === "pending").length;
+  const c = state.bookings.filter(b => b.status === "confirmed").length;
+  const x = state.bookings.filter(b => b.status === "cancelled").length;
+  pushEmail("ok", `[Báo cáo tổng hợp] ${state.bookings.length} đơn trong ngày`, `Chờ xử lý: ${p} · Đã xác nhận: ${c} · Đã hủy: ${x}`);
   save();
-  chime(600);
+  chime(660);
   render();
 }
 
 function resetDemo() {
-  bookings = defaultData();
+  state = { bookings: seed20Data(), emails: defaultEmails() };
   lastUpdatedId = null;
   document.getElementById("custToast").innerHTML = "";
   save();
@@ -403,11 +429,19 @@ function badgeHtml(st) {
 }
 
 function render() {
+  const bks = state.bookings;
+  const p = bks.filter(b => b.status === "pending").length;
+  const c = bks.filter(b => b.status === "confirmed").length;
+  const x = bks.filter(b => b.status === "cancelled").length;
+
+  document.getElementById("sitBanner").innerHTML =
+    `<b>Tình huống:</b> Hiện có <b>${bks.length} khách</b> đặt lịch trong ngày (${p} đơn chờ xử lý).`;
+
   document.getElementById("slotBtns").innerHTML = SLOTS.map(s =>
     `<button type="button" class="slot ${s === selectedSlot ? 'on' : ''}" onclick="selectedSlot='${s}';render()">${s}</button>`
   ).join("");
 
-  document.getElementById("custList").innerHTML = bookings.slice(0, 5).map(b => `
+  document.getElementById("custList").innerHTML = bks.slice(0, 4).map(b => `
     <div class="bk-item ${b.id === lastUpdatedId ? 'flash' : ''}">
       <div class="bk-top">
         <b>${esc(b.id)} · ${esc(b.time)} — ${esc(b.name)}</b>
@@ -417,11 +451,11 @@ function render() {
     </div>
   `).join("");
 
-  document.getElementById("kPending").textContent = bookings.filter(b => b.status === "pending").length;
-  document.getElementById("kConfirmed").textContent = bookings.filter(b => b.status === "confirmed").length;
-  document.getElementById("kCancelled").textContent = bookings.filter(b => b.status === "cancelled").length;
+  document.getElementById("kPending").textContent = p;
+  document.getElementById("kConfirmed").textContent = c;
+  document.getElementById("kCancelled").textContent = x;
 
-  const filtered = bookings.filter(b => {
+  const filtered = bks.filter(b => {
     if (filterMode !== "all" && b.status !== filterMode) return false;
     if (opsQuery && !(b.name.toLowerCase().includes(opsQuery) || b.id.toLowerCase().includes(opsQuery))) return false;
     return true;
@@ -439,6 +473,14 @@ function render() {
         ${b.status !== "cancelled" ? `<button class="act-btn act-no" onclick="updateStatus('${b.id}','cancelled')">✕ Hủy</button>` : ""}
         ${b.status !== "pending" ? `<button class="act-btn act-undo" onclick="updateStatus('${b.id}','pending')">↺ Hoàn tác</button>` : ""}
       </div>
+    </div>
+  `).join("");
+
+  document.getElementById("mailCount").textContent = state.emails.length + " thư";
+  document.getElementById("mailList").innerHTML = state.emails.map(m => `
+    <div class="mail-item ${m.type === 'ok' ? 'ok' : (m.type === 'no' ? 'no' : '')}">
+      <div><b>${esc(m.subj)}</b> <span style="color:#94a3b8">(${esc(m.time)})</span></div>
+      <div style="color:#cbd5e1">${esc(m.body)}</div>
     </div>
   `).join("");
 }
